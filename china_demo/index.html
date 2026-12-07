@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoImport — Живой каталог авто из Китая (Новые и Б/У) с расчётом под ключ</title>
+
+  <!-- Google Fonts: Manrope (заголовки) + Inter (интерфейс и цифры) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#0B0D13',
+              surface: '#141822',
+              elevated: '#0F131C',
+              red: '#E5322D',
+              redHover: '#CC2924',
+            }
+          },
+          boxShadow: {
+            redGlow: '0 0 24px rgba(229, 50, 45, 0.28)',
+            cardHover: '0 16px 40px -12px rgba(0, 0, 0, 0.65)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+
+<body class="bg-brand-bg text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-brand-red/30 selection:text-white">
+
+  <!-- ==================== ФИКСИРОВАННАЯ ШАПКА (64px) ==================== -->
+  <header class="sticky top-0 z-40 h-16 bg-brand-bg/90 backdrop-blur-xl border-b border-white/[0.08]">
+    <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+
+      <!-- Логотип (White-Label / URL ?brand=...) -->
+      <a href="#top" onclick="switchTab('catalog')" class="flex items-center gap-2 sm:gap-3 shrink-0 group">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand-surface border border-white/10 flex items-center justify-center relative overflow-hidden shrink-0 group-hover:border-brand-red/60 transition-colors">
+          <div class="absolute inset-0 bg-gradient-to-br from-brand-red/25 to-transparent"></div>
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-brand-red relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+            <circle cx="7" cy="17" r="2"/>
+            <path d="M9 17h6"/>
+            <circle cx="17" cy="17" r="2"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-extrabold text-sm sm:text-lg tracking-tight text-white flex items-center gap-1.5">
+            <span id="headerBrandName">AutoImport</span>
+            <span class="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-brand-red"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 hidden sm:block">Авто из Китая, Кореи и ОАЭ</div>
+        </div>
+      </a>
+
+      <!-- Переключатель главных вкладок (Десктоп) -->
+      <nav aria-label="Основные разделы" class="hidden md:flex items-center bg-brand-surface p-1 rounded-xl border border-white/[0.08]">
+        <button
+          id="navTabCatalog"
+          type="button"
+          onclick="switchTab('catalog')"
+          class="px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-brand-red text-white shadow-sm"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          Каталог авто
+        </button>
+        <button
+          id="navTabCalc"
+          type="button"
+          onclick="switchTab('calculator')"
+          class="px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-400 hover:text-white"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="2" width="16" height="20" rx="2"/>
+            <line x1="8" y1="6" x2="16" y2="6"/>
+            <line x1="8" y1="12" x2="10" y2="12"/>
+            <line x1="14" y1="12" x2="16" y2="12"/>
+            <line x1="8" y1="16" x2="10" y2="16"/>
+            <line x1="14" y1="16" x2="16" y2="16"/>
+          </svg>
+          Свой расчёт
+        </button>
+      </nav>
+
+      <!-- Правые действия -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Избранное -->
+        <button
+          id="headerFavBtn"
+          type="button"
+          onclick="toggleFavoritesOnly()"
+          title="Показать избранные авто"
+          class="relative h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-brand-surface border border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-white transition-all flex items-center gap-1.5 text-sm font-medium"
+        >
+          <svg id="headerFavIcon" class="w-4 h-4 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+          </svg>
+          <span class="hidden lg:inline">Избранное</span>
+          <span id="favCounterBadge" class="min-w-[20px] h-5 px-1.5 rounded-md bg-white/[0.08] text-xs font-semibold flex items-center justify-center text-slate-300">0</span>
+        </button>
+
+        <!-- Мини-админка экономики (демо для РОПа/учредителей) -->
+        <button
+          type="button"
+          onclick="openAdminModal()"
+          title="Настройки курсов, логистики и маржи (Админка)"
+          class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-brand-surface border border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-white transition-all flex items-center gap-1.5 text-sm font-medium"
+        >
+          <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span class="hidden xl:inline">Настройки</span>
+        </button>
+
+        <!-- Telegram (показывается при передаче ?tg=...) -->
+        <a
+          id="headerTgLink"
+          href="https://t.me/"
+          target="_blank"
+          rel="noopener"
+          class="hidden h-10 px-3.5 rounded-xl bg-brand-surface border border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-white transition-all items-center gap-2 text-sm font-medium"
+        >
+          <svg class="w-4 h-4 text-brand-red" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.35-.49.96-.75 3.78-1.65 6.31-2.74 7.58-3.27 3.61-1.51 4.35-1.77 4.84-1.78.11 0 .35.03.5.16.13.1.17.24.18.34.01.07.02.21 0 .33z"/>
+          </svg>
+          <span id="headerTgText">@demo</span>
+        </a>
+
+        <!-- Кнопка Оставить заявку -->
+        <button
+          type="button"
+          onclick="openGeneralLeadModal()"
+          class="h-9 sm:h-10 px-3 sm:px-4 rounded-xl bg-brand-red hover:bg-brand-redHover text-white text-xs sm:text-sm font-semibold transition-all shadow-redGlow active:scale-[0.98] whitespace-nowrap"
+        >
+          <span class="sm:hidden">Заявка</span>
+          <span class="hidden sm:inline">Оставить заявку</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== СТРОКА КУРСОВ И СИНХРОНИЗАЦИИ ==================== -->
+  <div id="top" class="bg-brand-elevated border-b border-white/[0.06]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300">
+        <span class="text-slate-400 font-medium">Курсы ЦБ и инвойс:</span>
+        <span>1 ¥ = <strong id="tickerCny" class="text-white">12.26 ₽</strong> <span class="text-slate-400">(выкуп +<span id="tickerBankPct">2</span>%: <span id="tickerBuyoutCny" class="text-slate-200 font-medium">12.51 ₽</span>)</span></span>
+        <span class="text-white/20">•</span>
+        <span>$ = <strong id="tickerUsd" class="text-white">82.15 ₽</strong> <span class="text-slate-400">(обменник +<span id="tickerExchPct">8</span>%: <span id="tickerExchUsd" class="text-slate-200 font-medium">88.72 ₽</span>)</span></span>
+        <span class="text-white/20">•</span>
+        <span>€ = <strong id="tickerEur" class="text-white">90.28 ₽</strong></span>
+      </div>
+      <div class="flex items-center gap-2 text-emerald-400 font-medium">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+        </span>
+        <span id="cbrSyncStatus">Синхронизация Dongchedi • ЦБ РФ онлайн</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Мобильный переключатель вкладок -->
+  <div class="md:hidden max-w-7xl mx-auto px-4 pt-4">
+    <div class="grid grid-cols-2 bg-brand-surface p-1 rounded-xl border border-white/[0.08]">
+      <button
+        id="mobileTabCatalog"
+        type="button"
+        onclick="switchTab('catalog')"
+        class="py-2.5 rounded-lg text-sm font-semibold transition-all bg-brand-red text-white"
+      >
+        Каталог авто
+      </button>
+      <button
+        id="mobileTabCalc"
+        type="button"
+        onclick="switchTab('calculator')"
+        class="py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-400"
+      >
+        Свой расчёт
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ================================================================ -->
+    <!-- ВКЛАДКА 1: ЖИВОЙ КАТАЛОГ АВТО (КИТАЙ: НОВЫЕ И Б/У)              -->
+    <!-- ================================================================ -->
+    <section id="sectionCatalog" class="space-y-6">
+
+      <!-- Компактная верхняя строка: Заголовок + Переключатель стран -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-white">
+            Живой каталог авто из Китая <span class="text-slate-400 font-semibold">(Dongchedi)</span>
+          </h1>
+          <span id="foundCountBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-white/[0.06] border border-white/[0.08] text-xs font-semibold text-slate-300">
+            Найдено: 11 авто
+          </span>
+        </div>
+
+        <!-- Переключатель стран (SVG флаги, без эмодзи) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            class="h-10 px-4 rounded-xl bg-brand-surface border border-brand-red/70 text-white text-sm font-semibold flex items-center gap-2 shadow-[0_0_16px_rgba(229,50,45,0.16)]"
+          >
+            <svg class="w-5 h-3.5 rounded-[2px] shrink-0" viewBox="0 0 30 20" aria-hidden="true">
+              <rect width="30" height="20" rx="2" fill="#DE2910"/>
+              <polygon points="6,3.5 7.2,7.2 4,5 8,5 4.8,7.2" fill="#FFDE00"/>
+              <polygon points="10.5,2.2 11.1,3.5 9.8,2.8 11.3,2.8 10,3.6" fill="#FFDE00"/>
+              <polygon points="12.2,4.2 12.8,5.5 11.5,4.8 13,4.8 11.7,5.6" fill="#FFDE00"/>
+            </svg>
+            <span>Китай (Dongchedi)</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="showToast('Направление Южная Корея (Encar) подключается на 2-м этапе расширения', 'info')"
+            class="h-10 px-3.5 rounded-xl bg-brand-surface/60 border border-white/[0.07] text-slate-400 hover:text-slate-200 hover:border-white/15 transition-colors text-sm font-medium flex items-center gap-2"
+          >
+            <svg class="w-5 h-3.5 rounded-[2px] shrink-0 opacity-80" viewBox="0 0 30 20" aria-hidden="true">
+              <rect width="30" height="20" rx="2" fill="#FFFFFF"/>
+              <circle cx="15" cy="10" r="4.2" fill="#C60C30"/>
+              <path d="M15 5.8C17.3 5.8 17.3 10 15 10C12.7 10 12.7 14.2 15 14.2C12.7 14.2 10.8 12.3 10.8 10C10.8 7.7 12.7 5.8 15 5.8Z" fill="#003478"/>
+            </svg>
+            <span>Корея</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.07] text-[10px] uppercase tracking-wider font-semibold text-slate-400">Этап 2</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="showToast('Направление ОАЭ (DubiCars) подключается на 3-м этапе расширения платформы', 'info')"
+            class="h-10 px-3.5 rounded-xl bg-brand-surface/60 border border-white/[0.07] text-slate-400 hover:text-slate-200 hover:border-white/15 transition-colors text-sm font-medium flex items-center gap-2"
+          >
+            <svg class="w-5 h-3.5 rounded-[2px] shrink-0 opacity-80" viewBox="0 0 30 20" aria-hidden="true">
+              <rect width="30" height="6.7" fill="#00732F"/>
+              <rect y="6.7" width="30" height="6.6" fill="#FFFFFF"/>
+              <rect y="13.3" width="30" height="6.7" fill="#000000"/>
+              <rect width="7.5" height="20" fill="#FF0000"/>
+            </svg>
+            <span>ОАЭ</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.07] text-[10px] uppercase tracking-wider font-semibold text-slate-400">Этап 3</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Панель фильтров (стиль Авито / Авто.ру) -->
+      <div class="bg-brand-surface border border-white/[0.08] rounded-2xl p-4 sm:p-5 space-y-4">
+        <!-- Строка 1: Состояние (Все / Б/У / Новые) + Селекты и диапазоны -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <!-- Тип (Все / Б/У / Новые) -->
+          <div class="lg:col-span-2">
+            <label for="filterCondition" class="block text-[11px] font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Состояние</label>
+            <select id="filterCondition" onchange="applyFilters()" class="w-full h-11 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white">
+              <option value="">Все (Б/У и Новые)</option>
+              <option value="used">Б/У (Уссурийск)</option>
+              <option value="new">Новые (прямой ввоз)</option>
+            </select>
+          </div>
+
+          <!-- Марка -->
+          <div class="lg:col-span-2">
+            <label for="filterBrand" class="block text-[11px] font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Марка</label>
+            <select id="filterBrand" onchange="onBrandChange()" class="w-full h-11 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white">
+              <option value="">Все марки</option>
+              <option value="Geely">Geely</option>
+              <option value="Toyota">Toyota</option>
+              <option value="BMW">BMW</option>
+              <option value="Audi">Audi</option>
+              <option value="Volvo">Volvo</option>
+              <option value="Li Auto">Li Auto</option>
+              <option value="Zeekr">Zeekr</option>
+              <option value="Xiaomi">Xiaomi</option>
+              <option value="Land Rover">Land Rover</option>
+            </select>
+          </div>
+
+          <!-- Модель -->
+          <div class="lg:col-span-2">
+            <label for="filterModel" class="block text-[11px] font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Модель</label>
+            <select id="filterModel" onchange="applyFilters()" class="w-full h-11 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white">
+              <option value="">Все модели</option>
+            </select>
+          </div>
+
+          <!-- Год от / до -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Год выпуска</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <select id="filterYearFrom" onchange="applyFilters()" aria-label="Год от" class="w-full h-11 px-2 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white">
+                <option value="">От</option>
+                <option value="2016">2016</option>
+                <option value="2021">2021</option>
+                <option value="2022">2022</option>
+                <option value="2023">2023</option>
+                <option value="2024">2024</option>
+                <option value="2026">2026</option>
+              </select>
+              <select id="filterYearTo" onchange="applyFilters()" aria-label="Год до" class="w-full h-11 px-2 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white">
+                <option value="">До</option>
+                <option value="2021">2021</option>
+                <option value="2023">2023</option>
+                <option value="2024">2024</option>
+                <option value="2026">2026</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Цена под ключ от / до -->
+          <div class="sm:col-span-2 lg:col-span-2">
+            <label class="block text-[11px] font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Цена под ключ, ₽</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input
+                id="filterPriceFrom"
+                type="number"
+                step="100000"
+                min="0"
+                placeholder="От 3 млн"
+                oninput="applyFilters()"
+                class="w-full h-11 px-2.5 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white placeholder:text-slate-500"
+              />
+              <input
+                id="filterPriceTo"
+                type="number"
+                step="100000"
+                min="0"
+                placeholder="До 7 млн"
+                oninput="applyFilters()"
+                class="w-full h-11 px-2.5 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white placeholder:text-slate-500"
+              />
+            </div>
+          </div>
+
+          <!-- Топливо -->
+          <div class="lg:col-span-2">
+            <label for="filterFuel" class="block text-[11px] font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Двигатель</label>
+            <select id="filterFuel" onchange="applyFilters()" class="w-full h-11 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white">
+              <option value="">Любой</option>
+              <option value="Бензин">Бензин</option>
+              <option value="Гибрид">Гибрид (EREV)</option>
+              <option value="Электро">Электро (EV)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Строка 2: Тумблеры, прописка для Новых, сортировка и сброс -->
+        <div class="pt-3 border-t border-white/[0.06] flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-4 sm:gap-5">
+            <!-- Быстрый выбор Новые / Б/У -->
+            <div class="inline-flex bg-brand-elevated p-0.5 rounded-lg border border-white/[0.08]">
+              <button type="button" data-cond-pill="" onclick="setConditionFilter('')" class="cond-pill px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-red text-white transition-all">Все</button>
+              <button type="button" data-cond-pill="used" onclick="setConditionFilter('used')" class="cond-pill px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all">Б/У</button>
+              <button type="button" data-cond-pill="new" onclick="setConditionFilter('new')" class="cond-pill px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all">Новые</button>
+            </div>
+
+            <!-- Только проходные (3-5 лет) -->
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none group">
+              <input id="togglePassable" type="checkbox" onchange="applyFilters()" class="sr-only peer" />
+              <div class="w-9 h-5 rounded-full bg-white/10 peer-checked:bg-brand-red relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"></div>
+              <span class="text-xs sm:text-sm text-slate-300 group-hover:text-white transition-colors">Только проходные <span class="text-slate-500">(3–5 лет)</span></span>
+            </label>
+
+            <!-- Скрыть авто с тоталом (по умолчанию включено!) -->
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none group">
+              <input id="toggleHideTotal" type="checkbox" checked onchange="applyFilters()" class="sr-only peer" />
+              <div class="w-9 h-5 rounded-full bg-white/10 peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"></div>
+              <span class="text-xs sm:text-sm text-slate-300 group-hover:text-white transition-colors">Скрыть авто с тоталом</span>
+            </label>
+
+            <!-- Переключатель прописки для Новых (брокер 60к vs 75к) -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">Прописка (Новые):</span>
+              <div class="inline-flex bg-brand-elevated p-0.5 rounded-lg border border-white/[0.08]">
+                <button type="button" id="catRegKrdBtn" onclick="setCatalogKrdReg(true)" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white/10 text-white transition-all">Местная прописка 60к</button>
+                <button type="button" id="catRegOtherBtn" onclick="setCatalogKrdReg(false)" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all">Регион РФ 75к</button>
+              </div>
+            </div>
+
+            <!-- Активный фильтр "Только избранное" -->
+            <button
+              id="favFilterChip"
+              type="button"
+              onclick="toggleFavoritesOnly()"
+              class="hidden items-center gap-1.5 px-3 py-1 rounded-lg bg-brand-red/15 border border-brand-red/40 text-brand-red text-xs font-semibold hover:bg-brand-red/25 transition-colors"
+            >
+              <span>Только избранное</span>
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+
+          <!-- Сортировка и сброс -->
+          <div class="flex items-center gap-2.5 self-start xl:self-auto">
+            <select id="sortSelect" onchange="applyFilters()" aria-label="Сортировка" class="h-10 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-slate-200">
+              <option value="fresh">Сначала актуальные</option>
+              <option value="price_asc">Сначала дешевле</option>
+              <option value="price_desc">Сначала дороже</option>
+              <option value="mileage_asc">Меньше пробег</option>
+            </select>
+            <button
+              type="button"
+              onclick="resetFilters()"
+              class="h-10 px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-sm text-slate-300 hover:text-white transition-colors"
+            >
+              Сбросить
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сетка карточек автомобилей -->
+      <div id="carsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Карточки рендерятся динамически через JS -->
+      </div>
+
+      <!-- Пустое состояние при фильтрации -->
+      <div id="emptyState" class="hidden bg-brand-surface border border-white/[0.08] rounded-2xl p-10 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-white/[0.05] flex items-center justify-center text-slate-400">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-white">По заданным фильтрам машин не найдено</h3>
+        <p class="text-sm text-slate-400 max-w-md mx-auto">Попробуйте расширить диапазон цены или года выпуска, либо сбросьте фильтры.</p>
+        <button type="button" onclick="resetFilters()" class="mt-2 px-5 py-2.5 rounded-xl bg-brand-red hover:bg-brand-redHover text-white text-sm font-semibold transition-colors">
+          Сбросить фильтры
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- ВКЛАДКА 2: СВОЙ РАСЧЁТ (ТОЧНЫЕ ФОРМУЛЫ КИТАЯ Б/У И НОВЫЕ)        -->
+    <!-- ================================================================ -->
+    <section id="sectionCalculator" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p id="calcBrandEyebrow" class="text-xs font-bold uppercase tracking-widest text-brand-red mb-1">Калькулятор AutoImport • ТКС и ФТС 2026</p>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-white">
+            Свой расчёт автомобиля из Китая под ключ
+          </h1>
+          <p class="text-sm text-slate-400 mt-1">
+            Выберите режим <strong>Б/У (через Уссурийск)</strong> или <strong>Новый (прямой маршрут в <span id="calcTargetCityInline">РФ</span>)</strong> и введите параметры лота с Dongchedi.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Левая колонка: Параметры ввода -->
+        <div class="lg:col-span-7 bg-brand-surface border border-white/[0.08] rounded-2xl p-5 sm:p-6 space-y-5">
+          <!-- Направление -->
+          <div>
+            <span class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Направление импорта</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="h-11 rounded-xl bg-brand-elevated border border-brand-red text-white text-sm font-semibold flex items-center justify-center gap-2">
+                <svg class="w-4 h-3 rounded-[2px]" viewBox="0 0 30 20"><rect width="30" height="20" rx="2" fill="#DE2910"/><polygon points="6,3.5 7.2,7.2 4,5 8,5 4.8,7.2" fill="#FFDE00"/></svg>
+                <span>Китай</span>
+              </button>
+              <button type="button" onclick="showToast('Формула расчёта по Южной Корее подключается на 2-м этапе', 'info')" class="h-11 rounded-xl bg-brand-elevated/50 border border-white/[0.07] text-slate-400 text-sm font-medium flex items-center justify-center gap-1.5 hover:border-white/15 transition-colors">
+                <span>Корея</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.07]">Этап 2</span>
+              </button>
+              <button type="button" onclick="showToast('Формула расчёта по ОАЭ подключается на 3-м этапе', 'info')" class="h-11 rounded-xl bg-brand-elevated/50 border border-white/[0.07] text-slate-400 text-sm font-medium flex items-center justify-center gap-1.5 hover:border-white/15 transition-colors">
+                <span>ОАЭ</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.07]">Этап 3</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Состояние (Б/У Китай vs Новый Китай) -->
+          <div>
+            <span class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Маршрут и тип автомобиля</span>
+            <div class="grid grid-cols-2 bg-brand-elevated p-1 rounded-xl border border-white/[0.08]">
+              <button id="calcCondUsed" type="button" onclick="setManualCondition('used')" class="py-2.5 px-3 rounded-lg text-sm font-semibold bg-brand-red text-white transition-all">
+                Б/У (через Уссурийск)
+              </button>
+              <button id="calcCondNew" type="button" onclick="setManualCondition('new')" class="py-2.5 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all">
+                Новый (прямой маршрут)
+              </button>
+            </div>
+          </div>
+
+          <!-- Цена в Китае (+ выбор Юани / Доллары для Новых) -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label for="calcPriceForeign" class="text-xs font-medium text-slate-400 uppercase tracking-wider">Стоимость лота в Китае (+2% банк за перевод)</label>
+              <div id="calcCurrencyToggleWrap" class="hidden inline-flex bg-brand-elevated p-0.5 rounded-lg border border-white/[0.08]">
+                <button type="button" id="currBtnCny" onclick="setManualCurrency('CNY')" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-brand-red text-white">¥ Юани</button>
+                <button type="button" id="currBtnUsd" onclick="setManualCurrency('USD')" class="px-2.5 py-0.5 rounded-md text-xs font-medium text-slate-400 hover:text-white">$ Доллары</button>
+              </div>
+              <span id="calcPriceHint" class="text-xs font-semibold text-slate-300">132 000 ¥</span>
+            </div>
+            <input
+              id="calcPriceForeign"
+              type="number"
+              value="132000"
+              step="5000"
+              min="1000"
+              oninput="updateManualCalc()"
+              class="w-full h-12 px-4 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-base font-semibold text-white"
+            />
+            <div id="calcPriceChips" class="flex flex-wrap gap-2 mt-2">
+              <!-- Генерируются JS -->
+            </div>
+          </div>
+
+          <!-- Для Б/У: Габариты кузова (200 / 220 / 240 тыс. ₽) -->
+          <div id="calcUsedBodyWrap">
+            <span class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Габариты авто (автовоз от Уссурийска до города выдачи)</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-body="sedan" onclick="setManualBody('sedan')" class="calc-body-btn h-12 px-2 rounded-xl bg-brand-elevated border border-white/[0.08] text-slate-300 text-xs sm:text-sm font-medium transition-all flex flex-col items-center justify-center">
+                <span>Седан</span><span class="text-[11px] text-slate-400">200 000 ₽</span>
+              </button>
+              <button type="button" data-body="crossover" onclick="setManualBody('crossover')" class="calc-body-btn h-12 px-2 rounded-xl bg-brand-elevated border border-brand-red text-white text-xs sm:text-sm font-semibold transition-all flex flex-col items-center justify-center">
+                <span>Кроссовер</span><span class="text-[11px] text-slate-300">220 000 ₽</span>
+              </button>
+              <button type="button" data-body="suv" onclick="setManualBody('suv')" class="calc-body-btn h-12 px-2 rounded-xl bg-brand-elevated border border-white/[0.08] text-slate-300 text-xs sm:text-sm font-medium transition-all flex flex-col items-center justify-center">
+                <span>Внедорожник</span><span class="text-[11px] text-slate-400">240 000 ₽</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Для Новых: Прописка клиента (60к vs 75к) -->
+          <div id="calcNewRegWrap" class="hidden">
+            <span class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Прописка клиента (тариф оформления брокером)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" id="calcRegKrdBtn" onclick="setManualKrdReg(true)" class="h-12 px-3 rounded-xl bg-brand-elevated border border-brand-red text-white text-xs sm:text-sm font-semibold flex flex-col items-start justify-center">
+                <span>Местная прописка (регион выдачи)</span>
+                <span class="text-[11px] text-slate-300 font-normal">Брокер 60 000 ₽ + лаборатория + СВХ</span>
+              </button>
+              <button type="button" id="calcRegOtherBtn" onclick="setManualKrdReg(false)" class="h-12 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] text-slate-300 text-xs sm:text-sm font-medium flex flex-col items-start justify-center">
+                <span>Другой регион РФ</span>
+                <span class="text-[11px] text-slate-400 font-normal">Брокер 75 000 ₽ (временная регистрация)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Возраст авто (для Б/У) -->
+          <div id="calcAgeSection">
+            <span class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Возраст автомобиля (Тариф ТКС / ФТС)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="calcAgeGroup">
+              <button type="button" data-age="under_3" onclick="setManualAge('under_3')" class="calc-age-btn h-11 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] text-slate-300 text-sm font-medium hover:border-white/20 transition-all">
+                До 3 лет (2024+)
+              </button>
+              <button type="button" data-age="3_to_5" onclick="setManualAge('3_to_5')" class="calc-age-btn h-11 px-3 rounded-xl bg-brand-elevated border border-brand-red text-white text-sm font-semibold transition-all">
+                3–5 лет (проходной)
+              </button>
+              <button type="button" data-age="over_5" onclick="setManualAge('over_5')" class="calc-age-btn h-11 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] text-slate-300 text-sm font-medium hover:border-white/20 transition-all">
+                Старше 5 лет
+              </button>
+            </div>
+          </div>
+
+          <!-- Объём и мощность -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="calcCc" class="text-xs font-medium text-slate-400 uppercase tracking-wider">Объём двигателя (см³)</label>
+                <button type="button" onclick="setManualEvPreset()" class="text-[11px] font-semibold text-brand-red hover:underline">Электро (0 см³)</button>
+              </div>
+              <input
+                id="calcCc"
+                type="number"
+                value="1969"
+                step="50"
+                min="0"
+                max="6500"
+                oninput="updateManualCalc()"
+                class="w-full h-12 px-4 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-base font-semibold text-white"
+              />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="calcHp" class="text-xs font-medium text-slate-400 uppercase tracking-wider">Мощность (л.с.)</label>
+                <span class="text-[11px] text-slate-500">льгота до 160 л.с.</span>
+              </div>
+              <input
+                id="calcHp"
+                type="number"
+                value="238"
+                step="5"
+                min="50"
+                max="1500"
+                oninput="updateManualCalc()"
+                class="w-full h-12 px-4 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-base font-semibold text-white"
+              />
+            </div>
+          </div>
+
+          <!-- Тип утильсбора -->
+          <div>
+            <span class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Цель ввоза (Утилизационный сбор 2026)</span>
+            <div class="grid grid-cols-2 bg-brand-elevated p-1 rounded-xl border border-white/[0.08]">
+              <button id="calcUtilPersonal" type="button" onclick="setManualUtil('personal')" class="py-2.5 px-3 rounded-lg text-sm font-semibold bg-brand-red text-white transition-all">
+                Физлицо (льгота ≤160 л.с.)
+              </button>
+              <button id="calcUtilCommercial" type="button" onclick="setManualUtil('commercial')" class="py-2.5 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all">
+                Коммерческий / Юрлицо
+              </button>
+            </div>
+            <p id="calcUtilNote" class="text-xs text-slate-500 mt-2">
+              Льготный утиль (3 400 / 5 200 ₽) действует при ввозе физлицом только до 160 л.с. и до 3 000 см³.
+            </p>
+          </div>
+
+          <!-- Ссылка или название авто (для скрытой передачи в amoCRM) -->
+          <div>
+            <label for="calcLotNote" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Модель или ссылка на лот с Dongchedi <span class="normal-case text-slate-500">(передастся менеджеру в CRM)</span></label>
+            <input
+              id="calcLotNote"
+              type="text"
+              placeholder="Например: Geely Monjaro 2023 или https://www.dongchedi.com/..."
+              class="w-full h-11 px-4 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white placeholder:text-slate-500"
+            />
+          </div>
+        </div>
+
+        <!-- Правая колонка: Смета в реальном времени -->
+        <div class="lg:col-span-5 bg-brand-surface border border-white/[0.08] rounded-2xl p-5 sm:p-6 space-y-5 lg:sticky lg:top-24">
+          <div class="flex items-start justify-between gap-2 pb-4 border-b border-white/[0.08]">
+            <div>
+              <div class="text-xs text-slate-400 uppercase tracking-wider font-medium">Ориентировочно под ключ (<span id="calcCityTotalLabel">до РФ</span>)</div>
+              <div id="manualTotalRub" class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-1 tracking-tight">~ 3 714 034 ₽</div>
+            </div>
+            <span id="manualPassBadge" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+              Проходная
+            </span>
+          </div>
+
+          <!-- Детализация строк -->
+          <div id="manualBreakdown" class="space-y-2.5 text-sm">
+            <!-- Заполняется JS -->
+          </div>
+
+          <button
+            type="button"
+            onclick="openManualLeadModal()"
+            class="w-full h-12 rounded-xl bg-brand-red hover:bg-brand-redHover text-white font-semibold text-sm transition-all shadow-redGlow active:scale-[0.99]"
+          >
+            <span id="calcSubmitBtnText">Отправить расчёт менеджеру →</span>
+          </button>
+
+          <p class="text-[11px] leading-relaxed text-slate-500">
+            Расчёт ориентировочный по текущему курсу ЦБ РФ и сетке ТКС/ФТС 2026, не является публичной офертой (ст. 437 ГК РФ). Итоговая стоимость фиксируется в договоре.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- КОМПАКТНЫЙ БЛОК «КАК МЫ РАБОТАЕМ»                              -->
+    <!-- ================================================================ -->
+    <section class="mt-14 pt-10 border-t border-white/[0.08]">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Как мы работаем</span>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1">
+            Простой процесс от заявки до ключей
+          </h2>
+        </div>
+        <p class="text-sm text-slate-400">Полное сопровождение сделки с фиксацией условий в договоре</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-brand-surface border border-white/[0.08] rounded-2xl p-5 hover:border-white/15 transition-colors">
+          <div class="font-display font-extrabold text-xl text-brand-red mb-2">01</div>
+          <h3 class="font-display font-bold text-base text-white mb-1.5">Подбор авто</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Находим проверенные новые и б/у варианты в Китае, переводим отчёт осмотра и проверяем историю лота.</p>
+        </div>
+        <div class="bg-brand-surface border border-white/[0.08] rounded-2xl p-5 hover:border-white/15 transition-colors">
+          <div class="font-display font-extrabold text-xl text-brand-red mb-2">02</div>
+          <h3 class="font-display font-bold text-base text-white mb-1.5">Выкуп и логистика</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Оплачиваем инвойс через банк и доставляем авто через Уссурийск или напрямую до вашего города.</p>
+        </div>
+        <div class="bg-brand-surface border border-white/[0.08] rounded-2xl p-5 hover:border-white/15 transition-colors">
+          <div class="font-display font-extrabold text-xl text-brand-red mb-2">03</div>
+          <h3 class="font-display font-bold text-base text-white mb-1.5">Таможня РФ</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Проходим очистку по ТКС, оформляем лабораторию, СВХ, СБКТС, действующий ЭПТС и утильсбор.</p>
+        </div>
+        <div class="bg-brand-surface border border-white/[0.08] rounded-2xl p-5 hover:border-white/15 transition-colors">
+          <div class="font-display font-extrabold text-xl text-brand-red mb-2">04</div>
+          <h3 class="font-display font-bold text-base text-white mb-1.5">Выдача</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Передаём чистый автомобиль с полным пакетом документов для постановки на учёт в РФ.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ФУТЕР ==================== -->
+  <footer class="mt-10 border-t border-white/[0.08] bg-brand-elevated">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="font-display font-bold text-white flex items-center gap-2">
+          <span id="footerBrandName">AutoImport</span>
+          <span class="text-white/20">•</span>
+          <span id="footerCityLabel" class="text-sm font-normal text-slate-400">Доставка по РФ</span>
+        </div>
+        <p class="text-xs text-slate-500 max-w-2xl">
+          Информация на сайте носит справочный характер, все расчёты стоимости под ключ являются ориентировочными и не являются публичной офертой (ст. 437 ГК РФ). Обработка данных по 152-ФЗ РФ.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="./privacy.html" target="_blank" class="text-xs text-slate-400 hover:text-white transition-colors">Политика ПДн</a>
+        <a href="./consent.html" target="_blank" class="text-xs text-slate-400 hover:text-white transition-colors">Согласие 152-ФЗ</a>
+        <a id="footerTgLink" href="https://t.me/" target="_blank" rel="noopener" class="hidden px-3.5 py-2 rounded-xl bg-brand-surface border border-white/[0.08] hover:border-white/20 text-xs font-semibold text-slate-300 hover:text-white transition-colors">
+          Telegram: @demo
+        </a>
+        <button type="button" onclick="openGeneralLeadModal()" class="px-3.5 py-2 rounded-xl bg-brand-red/15 border border-brand-red/30 hover:bg-brand-red/25 text-xs font-semibold text-brand-red transition-colors">
+          Связаться с менеджером
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО ДЕТАЛЬНОЙ КАРТОЧКИ АВТО                                 -->
+  <!-- ====================================================================== -->
+  <div id="carModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm" onclick="handleModalBackdropClick(event, 'carModal')">
+    <div class="bg-brand-surface border border-white/[0.1] rounded-2xl w-full max-w-5xl max-h-[94vh] overflow-y-auto shadow-2xl">
+      <!-- Шапка модалки -->
+      <div class="sticky top-0 z-30 bg-brand-surface/95 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="modalTitle" class="font-display font-extrabold text-lg sm:text-xl text-white truncate">Geely Monjaro · 2023</h2>
+            <span id="modalPassBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold">Проходная 3–5 лет</span>
+          </div>
+          <p id="modalSubtitle" class="text-xs sm:text-sm text-slate-400 truncate mt-0.5">Б/У Китай · Лот #CN-4857</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="modalFavBtn" type="button" onclick="toggleCurrentModalFav()" class="w-10 h-10 rounded-xl bg-brand-elevated border border-white/[0.08] hover:border-white/20 flex items-center justify-center text-slate-300 hover:text-brand-red transition-colors" title="В избранное">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+          </button>
+          <button type="button" onclick="closeModal('carModal')" class="w-10 h-10 rounded-xl bg-brand-elevated border border-white/[0.08] hover:border-white/20 flex items-center justify-center text-slate-300 hover:text-white transition-colors" aria-label="Закрыть">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Тело модалки -->
+      <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Левая часть: Фото + Характеристики + Отчёт осмотра -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="space-y-2.5">
+            <div class="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-gradient-to-br from-[#1B2233] via-[#121621] to-[#0D1018] border border-white/[0.08]">
+              <img id="modalMainImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Фото авто" onerror="this.classList.add('hidden')" class="relative z-10 w-full h-full object-cover" />
+              <div class="absolute bottom-3 left-3 z-20 px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md text-[11px] font-medium text-slate-200 border border-white/10">
+                <span id="modalPhotoCaption">Лот #CN-4857 • Прямая ссылка скрыта</span>
+              </div>
+            </div>
+
+            <!-- Миниатюры (показываются, если фото > 1) -->
+            <div id="modalThumbs" class="hidden grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Характеристики -->
+          <div class="bg-brand-elevated border border-white/[0.07] rounded-2xl p-4 sm:p-5">
+            <h3 class="font-display font-bold text-sm text-white uppercase tracking-wider mb-3.5">Характеристики автомобиля</h3>
+            <div id="modalSpecsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm"></div>
+          </div>
+
+          <!-- Блок Проверка в Китае -->
+          <div class="bg-brand-elevated border border-white/[0.07] rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-sm text-white uppercase tracking-wider">Проверка в Китае (Отчёт осмотра)</h3>
+              <span id="modalHistoryPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-brand-surface border border-white/[0.06]">
+                <div class="text-[11px] text-slate-400">Статус лота</div>
+                <div id="modalAccidentsVal" class="text-sm font-semibold text-white mt-0.5">Проверен</div>
+              </div>
+              <div class="p-3 rounded-xl bg-brand-surface border border-white/[0.06]">
+                <div class="text-[11px] text-slate-400">Окрасы / замены</div>
+                <div id="modalRepairVal" class="text-sm font-semibold text-white mt-0.5">Без окрасов</div>
+              </div>
+              <div class="p-3 rounded-xl bg-brand-surface border border-white/[0.06]">
+                <div class="text-[11px] text-slate-400">Тотал / Списание</div>
+                <div id="modalTotalVal" class="text-sm font-semibold text-emerald-400 mt-0.5">Нет</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-brand-surface border border-white/[0.06] flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12l2 2 4-4"/>
+                <circle cx="12" cy="12" r="10"/>
+              </svg>
+              <div class="text-xs text-slate-300 leading-relaxed">
+                <span class="text-white font-medium">Перевод листа осмотра:</span>
+                <span id="modalInspectionText">Без замен и вторичных окрасов.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая часть: Детальный расчёт + Форма заявки -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-brand-elevated border border-white/[0.08] rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 id="modalCalcHeading" class="font-display font-bold text-base text-white">Детальный расчёт под ключ (<span id="modalCitySpan">до РФ</span>)</h3>
+              <p id="modalCalcFormulaNote" class="text-xs text-slate-400 mt-0.5">Формула импорта (Китай) + таможня ТКС/ФТС 2026</p>
+            </div>
+
+            <!-- Переключатель утильсбора -->
+            <div class="grid grid-cols-2 bg-brand-surface p-1 rounded-xl border border-white/[0.08]">
+              <button id="modalUtilPersonal" type="button" onclick="setModalUtil('personal')" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-brand-red text-white transition-all">
+                Физлицо (льгота ≤160 л.с.)
+              </button>
+              <button id="modalUtilCommercial" type="button" onclick="setModalUtil('commercial')" class="py-2 px-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">
+                Коммерческий
+              </button>
+            </div>
+
+            <!-- Для Новых: прописка (60к vs 75к); Для Б/У: габариты (200/220/240к) -->
+            <div id="modalRouteSwitchWrap"></div>
+
+            <!-- Строки сметы -->
+            <div id="modalBreakdown" class="space-y-2 text-xs sm:text-sm"></div>
+
+            <!-- Итого -->
+            <div class="pt-3.5 border-t border-white/[0.08] flex items-baseline justify-between gap-2">
+              <span class="text-sm font-semibold text-slate-300">Итого под ключ:</span>
+              <span id="modalFinalPrice" class="font-display font-extrabold text-2xl sm:text-3xl text-brand-red">~ 3 714 034 ₽</span>
+            </div>
+
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Расчёт ориентировочный, не является публичной офертой (ст. 437 ГК РФ). Точная сумма фиксируется в договоре.
+            </p>
+          </div>
+
+          <!-- Встроенная форма заявки -->
+          <div class="bg-brand-elevated border border-white/[0.08] rounded-2xl p-4 sm:p-5">
+            <h3 class="font-display font-bold text-sm text-white mb-1">Запросить полную проверку и расчёт по этому авто</h3>
+            <p class="text-xs text-slate-400 mb-3.5">Менеджер свяжется за 15 минут и проверит наличие лота в Китае.</p>
+
+            <form id="modalLeadForm" onsubmit="submitCarLead(event)" class="space-y-3">
+              <input
+                id="leadName"
+                type="text"
+                required
+                placeholder="Ваше имя"
+                class="w-full h-11 px-3.5 rounded-xl bg-brand-surface border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white placeholder:text-slate-500"
+              />
+              <input
+                id="leadPhone"
+                type="tel"
+                inputmode="numeric"
+                autocomplete="tel"
+                maxlength="18"
+                required
+                placeholder="+7 (999) 000-00-00"
+                class="w-full h-11 px-3.5 rounded-xl bg-brand-surface border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white placeholder:text-slate-500"
+              />
+              <label class="flex items-start gap-2 cursor-pointer text-[11px] text-slate-400 leading-snug">
+                <input id="leadConsent" type="checkbox" required class="mt-0.5 accent-brand-red rounded" />
+                <span>Даю <a href="./consent.html" target="_blank" class="underline hover:text-white">согласие на обработку ПДн</a> согласно <a href="./privacy.html" target="_blank" class="underline hover:text-white">Политике</a> (152-ФЗ РФ)</span>
+              </label>
+              <button type="submit" class="w-full h-11 rounded-xl bg-brand-red hover:bg-brand-redHover text-white text-sm font-semibold transition-all shadow-redGlow active:scale-[0.99]">
+                Отправить заявку
+              </button>
+            </form>
+
+            <!-- Блок успешной отправки + Превью amoCRM со скрытой ссылкой -->
+            <div id="modalLeadSuccess" class="hidden space-y-3">
+              <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                <div class="text-xs text-emerald-200 leading-relaxed">
+                  <div class="font-bold text-emerald-400 text-sm">Заявка отправлена!</div>
+                  <span id="leadSuccessSub">Менеджер уже получил данные по этому автомобилю и скоро свяжется с вами.</span>
+                </div>
+              </div>
+
+              <!-- Демо-превью amoCRM -->
+              <div class="p-3.5 rounded-xl bg-brand-bg border border-dashed border-amber-500/40 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Превью лида в amoCRM (для менеджера)</span>
+                  <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-[10px] font-semibold text-amber-300">Webhook OK</span>
+                </div>
+                <div id="amoCrmPayload" class="text-[11px] font-mono text-slate-300 space-y-1 leading-relaxed break-all"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО ОБЩЕЙ ЗАЯВКИ / ЗАЯВКИ ИЗ КАЛЬКУЛЯТОРА                   -->
+  <!-- ====================================================================== -->
+  <div id="generalLeadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="handleModalBackdropClick(event, 'generalLeadModal')">
+    <div class="bg-brand-surface border border-white/[0.1] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="generalModalTitle" class="font-display font-bold text-lg text-white">Оставить заявку на подбор</h3>
+          <p id="generalModalSubtitle" class="text-xs text-slate-400 mt-0.5">Подберём лучшие варианты в Китае под ваш бюджет</p>
+        </div>
+        <button type="button" onclick="closeModal('generalLeadModal')" class="w-8 h-8 rounded-lg bg-brand-elevated border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white">
+          ×
+        </button>
+      </div>
+
+      <form id="generalLeadForm" onsubmit="submitGeneralLead(event)" class="space-y-3">
+        <div id="generalLeadContextBox" class="hidden p-3 rounded-xl bg-brand-elevated border border-white/[0.08] text-xs text-slate-300"></div>
+        <input id="genName" type="text" required placeholder="Ваше имя" class="w-full h-11 px-3.5 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white placeholder:text-slate-500" />
+        <input id="genPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="18" required placeholder="+7 (999) 000-00-00" class="w-full h-11 px-3.5 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white placeholder:text-slate-500" />
+        <textarea id="genComment" rows="2" placeholder="Какую марку, прописку или бюджет рассматриваете? (необязательно)" class="w-full p-3.5 rounded-xl bg-brand-elevated border border-white/[0.08] focus:border-brand-red focus:outline-none text-sm text-white placeholder:text-slate-500 resize-none"></textarea>
+        <label class="flex items-start gap-2 cursor-pointer text-[11px] text-slate-400 leading-snug">
+          <input id="genConsent" type="checkbox" required class="mt-0.5 accent-brand-red rounded" />
+          <span>Даю <a href="./consent.html" target="_blank" class="underline hover:text-white">согласие на обработку ПДн</a> (152-ФЗ РФ)</span>
+        </label>
+        <button id="generalSubmitBtn" type="submit" class="w-full h-11 rounded-xl bg-brand-red hover:bg-brand-redHover text-white text-sm font-semibold shadow-redGlow transition-all">
+          Отправить заявку
+        </button>
+      </form>
+
+      <div id="generalLeadSuccess" class="hidden space-y-3">
+        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 leading-relaxed">
+          <div class="font-bold text-emerald-400 text-sm mb-0.5">Сделка создана в amoCRM!</div>
+          Мы получили вашу заявку и свяжемся в течение 15 минут.
+        </div>
+        <div id="generalAmoPreview" class="p-3 rounded-xl bg-brand-bg border border-dashed border-amber-500/40 text-[11px] font-mono text-slate-300 space-y-1 break-all"></div>
+        <button type="button" onclick="closeModal('generalLeadModal')" class="w-full h-10 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-sm font-medium text-white transition-colors">
+          Вернуться в каталог
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО АДМИН-ПАНЕЛИ ЭКОНОМИКИ (ДЕМО)                          -->
+  <!-- ====================================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm" onclick="handleModalBackdropClick(event, 'adminModal')">
+    <div class="bg-brand-surface border border-white/[0.1] rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-brand-red">Демо админ-панели руководителя</span>
+          <h3 class="font-display font-bold text-lg sm:text-xl text-white mt-0.5">Управление экономикой расчёта (Китай)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Любое изменение мгновенно пересчитывает каталог и калькулятор без участия программиста.</p>
+        </div>
+        <button type="button" onclick="closeModal('adminModal')" class="w-8 h-8 rounded-lg bg-brand-elevated border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white">×</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-brand-elevated border border-white/[0.07] rounded-xl p-4 space-y-3">
+          <div class="font-display font-bold text-sm text-white border-b border-white/[0.08] pb-2">Курсы и комиссия</div>
+          <label class="block space-y-1">
+            <span class="text-slate-400">Комиссия банка за перевод (%)</span>
+            <input id="admBankPct" type="number" step="0.5" class="w-full h-9 px-3 rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-slate-400">Наценка обменника на 2900 $ (%)</span>
+            <input id="admExchPct" type="number" step="0.5" class="w-full h-9 px-3 rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+          </label>
+          <div class="space-y-1">
+            <span class="text-slate-400 block">Комиссия: ≤5М / 5–10М / >10М (₽)</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="admComm1" type="number" step="5000" class="w-full h-9 px-1.5 text-center rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+              <input id="admComm2" type="number" step="5000" class="w-full h-9 px-1.5 text-center rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+              <input id="admComm3" type="number" step="5000" class="w-full h-9 px-1.5 text-center rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+            </div>
+          </div>
+          <label class="block space-y-1">
+            <span class="text-slate-400">База порога 5 / 10 млн ₽</span>
+            <select id="admCommBasis" class="w-full h-9 px-2.5 rounded-lg bg-brand-surface border border-white/[0.08] text-white font-medium">
+              <option value="budget">От бюджета под ключ</option>
+              <option value="car">От стоимости авто в РФ</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="bg-brand-elevated border border-white/[0.07] rounded-xl p-4 space-y-3">
+          <div class="font-display font-bold text-sm text-white border-b border-white/[0.08] pb-2">Б/У (через Уссурийск)</div>
+          <label class="block space-y-1">
+            <span class="text-slate-400">Логистика по Китаю до Уссурийска (¥)</span>
+            <input id="admUsedChinaCny" type="number" step="500" class="w-full h-9 px-3 rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-slate-400">Брокер в Уссурийске (₽)</span>
+            <input id="admUsedBrokerRub" type="number" step="1000" class="w-full h-9 px-3 rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+          </label>
+          <div class="space-y-1">
+            <span class="text-slate-400 block">Автовоз РФ: Седан / Кросс / Внед (₽)</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="admRfSedan" type="number" step="5000" class="w-full h-9 px-1.5 text-center rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+              <input id="admRfCross" type="number" step="5000" class="w-full h-9 px-1.5 text-center rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+              <input id="admRfSuv" type="number" step="5000" class="w-full h-9 px-1.5 text-center rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-brand-elevated border border-white/[0.07] rounded-xl p-4 space-y-3">
+          <div class="font-display font-bold text-sm text-white border-b border-white/[0.08] pb-2">Новые (прямой маршрут)</div>
+          <label class="block space-y-1">
+            <span class="text-slate-400">Прямая логистика ($)</span>
+            <input id="admNewUsd" type="number" step="50" class="w-full h-9 px-3 rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+          </label>
+          <div class="space-y-1">
+            <span class="text-slate-400 block">Брокер: КРД прописка / Регион РФ (₽)</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="admNewBrokerKrd" type="number" step="1000" class="w-full h-9 px-2 text-center rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+              <input id="admNewBrokerOther" type="number" step="1000" class="w-full h-9 px-2 text-center rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <span class="text-slate-400 block">Лаборатория / СВХ среднее (₽)</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="admNewLab" type="number" step="1000" class="w-full h-9 px-2 text-center rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+              <input id="admNewSvh" type="number" step="500" class="w-full h-9 px-2 text-center rounded-lg bg-brand-surface border border-white/[0.08] text-white font-semibold" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2.5 pt-2 border-t border-white/[0.08]">
+        <button type="button" onclick="resetAdminSettings()" class="h-10 px-4 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-slate-300 transition-colors">
+          Сбросить по умолчанию
+        </button>
+        <button type="button" onclick="applyAdminSettings()" class="h-10 px-5 rounded-xl bg-brand-red hover:bg-brand-redHover text-white text-xs font-semibold shadow-redGlow transition-all">
+          Применить и пересчитать
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== КОНТЕЙНЕР УВЕДОМЛЕНИЙ (TOAST) ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== ЕДИНЫЙ ТАМОЖЕННЫЙ ДВИЖОК 2026 ==================== -->
+  <script src="calculator.js"></script>
+
+  <!-- ==================== ЛОГИКА ПРИЛОЖЕНИЯ ==================== -->
+  <script>
+
+    const URL_PARAMS = new URLSearchParams(window.location.search);
+    const RAW_BRAND = (URL_PARAMS.get('brand') || '').trim();
+    const RAW_TG = (URL_PARAMS.get('tg') || '').trim().replace(/^@/, '');
+    const RAW_CITY = (URL_PARAMS.get('city') || '').trim();
+    const RAW_TAB = (URL_PARAMS.get('tab') || '').trim().toLowerCase();
+
+    const BRAND_CFG = {
+      name: RAW_BRAND || 'AutoImport',
+      hasCustomBrand: Boolean(RAW_BRAND),
+      tg: RAW_TG,
+      city: RAW_CITY,
+      cityToLabel: RAW_CITY ? `до г. ${RAW_CITY}` : 'до РФ',
+      regBaseLabel: RAW_CITY || 'Местная прописка',
+      commSuffix: RAW_BRAND ? `«${RAW_BRAND}»` : 'сервиса'
+    };
+
+    function applyBrandConfigUI() {
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      document.title = `${BRAND_CFG.name} — Живой каталог авто из Китая (Новые и Б/У) с расчётом под ключ ${BRAND_CFG.cityToLabel}`;
+      setTxt('headerBrandName', BRAND_CFG.name);
+      setTxt('footerBrandName', BRAND_CFG.name);
+      setTxt('calcBrandEyebrow', `Калькулятор ${BRAND_CFG.hasCustomBrand ? `«${BRAND_CFG.name}»` : BRAND_CFG.name} • ТКС и ФТС 2026`);
+      setTxt('calcTargetCityInline', BRAND_CFG.city ? `г. ${BRAND_CFG.city}` : 'РФ');
+      setTxt('calcCityTotalLabel', BRAND_CFG.cityToLabel);
+      setTxt('modalCitySpan', BRAND_CFG.cityToLabel);
+      setTxt('modalCalcFormulaNote', `Формула ${BRAND_CFG.commSuffix} (Китай) + таможня ТКС/ФТС 2026`);
+      setTxt('calcSubmitBtnText', BRAND_CFG.hasCustomBrand ? `Отправить расчёт в ${BRAND_CFG.name} →` : 'Отправить расчёт менеджеру →');
+      setTxt('generalSubmitBtn', BRAND_CFG.hasCustomBrand ? `Отправить в ${BRAND_CFG.name}` : 'Отправить заявку');
+      setTxt('leadSuccessSub', `Менеджер ${BRAND_CFG.hasCustomBrand ? BRAND_CFG.name + ' ' : ''}уже получил данные по этому автомобилю и скоро свяжется с вами.`);
+      setTxt('footerCityLabel', BRAND_CFG.city ? `г. ${BRAND_CFG.city}` : 'Доставка по РФ');
+
+      if (BRAND_CFG.city) {
+        const regBtn = document.getElementById('catRegKrdBtn');
+        if (regBtn) regBtn.textContent = `${BRAND_CFG.city} 60к`;
+      }
+
+      if (BRAND_CFG.tg) {
+        const hTg = document.getElementById('headerTgLink');
+        const hTxt = document.getElementById('headerTgText');
+        const fTg = document.getElementById('footerTgLink');
+        if (hTg && hTxt) {
+          hTg.href = `https://t.me/${BRAND_CFG.tg}`;
+          hTxt.textContent = `@${BRAND_CFG.tg}`;
+          hTg.classList.remove('hidden');
+          hTg.classList.add('hidden', 'sm:flex');
+        }
+        if (fTg) {
+          fTg.href = `https://t.me/${BRAND_CFG.tg}`;
+          fTg.textContent = `Telegram: @${BRAND_CFG.tg}`;
+          fTg.classList.remove('hidden');
+        }
+      }
+    }
+
+    const RATES = {
+      CNY: 12.26,
+      USD: 82.15,
+      EUR: 90.28,
+      KRW: 0.0614
+    };
+
+    const DEFAULT_CHINA_SETTINGS = {
+      bankMarkupPct: 2,
+      exchangeMarkupPct: 8,
+      usedChinaLogisticsCny: 12000,
+      usedBrokerRub: 55000,
+      usedRfDeliveryByBody: {
+        sedan: 200000,
+        crossover: 220000,
+        suv: 240000
+      },
+      newLogisticsUsd: 2900,
+      newBrokerKrdRub: 60000,
+      newBrokerOtherRub: 75000,
+      newLabRub: 37000,
+      newSvhRub: 13500,
+      commUpTo5M: 100000,
+      comm5to10M: 150000,
+      commOver10M: 200000,
+      commissionBasis: 'budget'
+    };
+
+    let CHINA_SETTINGS = JSON.parse(JSON.stringify(DEFAULT_CHINA_SETTINGS));
+
+    // Реальные лоты с Dongchedi (Б/У + Новые + 1 пример Тотал с фильтром по умолчанию)
+    const CARS_DATA = [
+      {
+        id: 'CN-4857',
+        dcdPath: 'https://www.dongchedi.com/auto/series/4857',
+        condition: 'used',
+        brand: 'Geely',
+        model: 'Monjaro',
+        title: 'Geely Monjaro (Xingyue L)',
+        trim: 'Flagship 2.0T 4WD',
+        year: 2023,
+        month: '07',
+        ageCategory: '3_to_5',
+        mileage: 32000,
+        cc: 1969,
+        engineLabel: '2.0 бензин',
+        fuel: 'Бензин',
+        hp: 238,
+        drive: 'Полный (4WD)',
+        gearbox: 'АКПП',
+        bodyClass: 'crossover',
+        bodyLabel: 'Кроссовер',
+        color: 'Изумрудный металлик',
+        priceForeign: 132000,
+        currency: 'CNY',
+        addedOrder: 1,
+        isCutout: false,
+        history: {
+          status: 'clean',
+          label: 'Без ДТП · отчёт осмотра пройден',
+          lotStatus: 'В наличии (КНР)',
+          repaints: '0 окрасов',
+          totalLoss: false,
+          inspection: 'Заводской окрас по всем деталям кузова. Двигатель 2.0T и 8-АКПП Aisin без замечаний.'
+        },
+        photos: ['img/car_monjaro.png', 'img/dcd_monjaro.png']
+      },
+      {
+        id: 'CN-8570',
+        dcdPath: 'https://www.dongchedi.com/auto/series/4857',
+        condition: 'new',
+        brand: 'Geely',
+        model: 'Monjaro',
+        title: 'Geely Monjaro (Xingyue L)',
+        trim: '2026 Новый • 2.0T 4WD',
+        year: 2026,
+        month: '09',
+        ageCategory: 'under_3',
+        mileage: 0,
+        cc: 1969,
+        engineLabel: '2.0 бензин',
+        fuel: 'Бензин',
+        hp: 238,
+        drive: 'Полный (4WD)',
+        gearbox: 'АКПП',
+        bodyClass: 'crossover',
+        bodyLabel: 'Кроссовер',
+        color: 'Серо-голубой',
+        priceForeign: 145000,
+        currency: 'CNY',
+        addedOrder: 2,
+        isCutout: true,
+        history: {
+          status: 'clean',
+          label: 'Новый от дилера · 0 км',
+          lotStatus: 'Новый автомобиль',
+          repaints: 'Заводская плёнка',
+          totalLoss: false,
+          inspection: 'Новый автомобиль без пробега от официального дилера Geely. Прямой маршрут до РФ (лаборатория + СВХ + брокер).'
+        },
+        photos: ['img/dcd_monjaro.png']
+      },
+      {
+        id: '357620446',
+        dcdPath: 'https://www.dongchedi.com/usedcar/357620446',
+        condition: 'used',
+        brand: 'Volvo',
+        model: 'S60',
+        title: 'Volvo S60',
+        trim: 'B5 R-Design Sport',
+        year: 2024,
+        month: '04',
+        ageCategory: 'under_3',
+        mileage: 18500,
+        cc: 1969,
+        engineLabel: '2.0 бензин',
+        fuel: 'Бензин',
+        hp: 250,
+        drive: 'Передний',
+        gearbox: 'АКПП',
+        bodyClass: 'sedan',
+        bodyLabel: 'Седан',
+        color: 'Белый перламутр',
+        priceForeign: 178000,
+        currency: 'CNY',
+        addedOrder: 3,
+        isCutout: false,
+        history: {
+          status: 'clean',
+          label: 'Без страховых случаев',
+          lotStatus: '1 владелец',
+          repaints: '0 окрасов',
+          totalLoss: false,
+          inspection: 'Официальный отчёт осмотра площадки Dongchedi пройден, кузов полностью в родном окрасе.'
+        },
+        photos: ['img/dcd_used_357620446.jpg']
+      },
+      {
+        id: 'CN-5350',
+        dcdPath: 'https://www.dongchedi.com/auto/series/535',
+        condition: 'new',
+        brand: 'Toyota',
+        model: 'Camry',
+        title: 'Toyota Camry',
+        trim: '2026 Новый • 2.0G (152 л.с.)',
+        year: 2026,
+        month: '10',
+        ageCategory: 'under_3',
+        mileage: 0,
+        cc: 1987,
+        engineLabel: '2.0 бензин',
+        fuel: 'Бензин',
+        hp: 152,
+        drive: 'Передний',
+        gearbox: 'Вариатор',
+        bodyClass: 'sedan',
+        bodyLabel: 'Седан',
+        color: 'Белый',
+        priceForeign: 152000,
+        currency: 'CNY',
+        addedOrder: 4,
+        isCutout: true,
+        history: {
+          status: 'clean',
+          label: 'Новый 0 км · Льготный утиль 3 400 ₽',
+          lotStatus: 'Новый автомобиль',
+          repaints: 'Заводская плёнка',
+          totalLoss: false,
+          inspection: 'Мощность до 160 л.с. (152 л.с.) — применяется льготный утильсбор РФ 3 400 ₽.'
+        },
+        photos: ['img/dcd_camry.png']
+      },
+      {
+        id: 'CN-7019',
+        dcdPath: 'https://www.dongchedi.com/auto/series/5808',
+        condition: 'used',
+        brand: 'Li Auto',
+        model: 'L7',
+        title: 'Li Auto L7',
+        trim: 'Pro (EREV Гибрид)',
+        year: 2023,
+        month: '05',
+        ageCategory: '3_to_5',
+        mileage: 24000,
+        cc: 1499,
+        engineLabel: '1.5 гибрид',
+        fuel: 'Гибрид',
+        hp: 449,
+        drive: 'Полный (4WD)',
+        gearbox: 'Редуктор',
+        bodyClass: 'suv',
+        bodyLabel: 'Внедорожник',
+        color: 'Серебристый',
+        priceForeign: 218000,
+        currency: 'CNY',
+        addedOrder: 5,
+        isCutout: false,
+        history: {
+          status: 'clean',
+          label: 'Без страховых случаев · SOH 97%',
+          lotStatus: '1 владелец',
+          repaints: '0 окрасов',
+          totalLoss: false,
+          inspection: 'Последовательный гибрид с пневмоподвеской, остаток тяговой батареи 97%, без ДТП.'
+        },
+        photos: ['img/car_l7.png']
+      },
+      {
+        id: 'CN-1450',
+        dcdPath: 'https://www.dongchedi.com/auto/series/145',
+        condition: 'new',
+        brand: 'BMW',
+        model: '3 Series',
+        title: 'BMW 3 Series (G28)',
+        trim: '2026 Новый • 325Li M Sport',
+        year: 2026,
+        month: '08',
+        ageCategory: 'under_3',
+        mileage: 0,
+        cc: 1998,
+        engineLabel: '2.0 бензин',
+        fuel: 'Бензин',
+        hp: 184,
+        drive: 'Задний',
+        gearbox: 'АКПП',
+        bodyClass: 'sedan',
+        bodyLabel: 'Седан',
+        color: 'Синий M Portimao',
+        priceForeign: 239000,
+        currency: 'CNY',
+        addedOrder: 6,
+        isCutout: true,
+        history: {
+          status: 'clean',
+          label: 'Новый от дилера BMW · 0 км',
+          lotStatus: 'Новый автомобиль',
+          repaints: 'Заводская плёнка',
+          totalLoss: false,
+          inspection: 'Длиннобазная версия 325Li M-Sport в наличии на дилерской площадке.'
+        },
+        photos: ['img/dcd_bmw3.png']
+      },
+      {
+        id: 'CN-3001',
+        dcdPath: 'https://www.dongchedi.com/auto/series/4894',
+        condition: 'used',
+        brand: 'Zeekr',
+        model: '001',
+        title: 'Zeekr 001',
+        trim: 'WE 100kWh RWD',
+        year: 2023,
+        month: '06',
+        ageCategory: '3_to_5',
+        mileage: 29000,
+        cc: 0,
+        engineLabel: 'Электро EV',
+        fuel: 'Электро',
+        hp: 272,
+        drive: 'Задний',
+        gearbox: 'Редуктор',
+        bodyClass: 'sedan',
+        bodyLabel: 'Лифтбек',
+        color: 'Синий металлик',
+        priceForeign: 195000,
+        currency: 'CNY',
+        addedOrder: 7,
+        isCutout: false,
+        history: {
+          status: 'clean',
+          label: 'Без ДТП · СТП EV 2026',
+          lotStatus: '1 владелец',
+          repaints: '0 окрасов',
+          totalLoss: false,
+          inspection: 'Чистый электромобиль (пошлина 15% + акциз + НДС 22%). Батарея 100 кВт·ч, 2 ключа.'
+        },
+        photos: ['img/car_zeekr.png']
+      },
+      {
+        id: 'CN-5460',
+        dcdPath: 'https://www.dongchedi.com/auto/series/546',
+        condition: 'new',
+        brand: 'Toyota',
+        model: 'RAV4',
+        title: 'Toyota RAV4',
+        trim: '2026 Новый • 2.0 AWD',
+        year: 2026,
+        month: '09',
+        ageCategory: 'under_3',
+        mileage: 0,
+        cc: 1986,
+        engineLabel: '2.0 бензин',
+        fuel: 'Бензин',
+        hp: 171,
+        drive: 'Полный (AWD)',
+        gearbox: 'Вариатор',
+        bodyClass: 'crossover',
+        bodyLabel: 'Кроссовер',
+        color: 'Серый графит',
+        priceForeign: 158000,
+        currency: 'CNY',
+        addedOrder: 8,
+        isCutout: true,
+        history: {
+          status: 'clean',
+          label: 'Новый от дилера FAW-Toyota · 0 км',
+          lotStatus: 'Новый автомобиль',
+          repaints: 'Заводская плёнка',
+          totalLoss: false,
+          inspection: 'Новый автомобиль 2026 года, полный привод, оформление через лабораторию и СВХ.'
+        },
+        photos: ['img/dcd_rav4.png']
+      },
+      {
+        id: 'CN-6187',
+        dcdPath: 'https://www.dongchedi.com/auto/series/6187',
+        condition: 'new',
+        brand: 'Xiaomi',
+        model: 'SU7',
+        title: 'Xiaomi SU7',
+        trim: '2026 Новый • Pro 830km EV',
+        year: 2026,
+        month: '10',
+        ageCategory: 'under_3',
+        mileage: 0,
+        cc: 0,
+        engineLabel: 'Электро EV',
+        fuel: 'Электро',
+        hp: 299,
+        drive: 'Задний',
+        gearbox: 'Редуктор',
+        bodyClass: 'sedan',
+        bodyLabel: 'Седан',
+        color: 'Голубой Aqua',
+        priceForeign: 245900,
+        currency: 'CNY',
+        addedOrder: 9,
+        isCutout: true,
+        history: {
+          status: 'clean',
+          label: 'Новый 0 км · СТП EV 2026',
+          lotStatus: 'Новый автомобиль',
+          repaints: 'Заводская плёнка',
+          totalLoss: false,
+          inspection: 'Запас хода 830 км CLTC, чистый электромобиль (пошлина 15% + акциз + НДС 22%).'
+        },
+        photos: ['img/dcd_su7.png']
+      },
+      {
+        id: '356431933',
+        dcdPath: 'https://www.dongchedi.com/usedcar/356431933',
+        condition: 'used',
+        brand: 'BMW',
+        model: '1 Series',
+        title: 'BMW 1 Series (F52)',
+        trim: '120i M Sport',
+        year: 2021,
+        month: '06',
+        ageCategory: '3_to_5',
+        mileage: 52000,
+        cc: 1998,
+        engineLabel: '2.0 бензин',
+        fuel: 'Бензин',
+        hp: 178,
+        drive: 'Передний',
+        gearbox: 'Робот',
+        bodyClass: 'sedan',
+        bodyLabel: 'Седан',
+        color: 'Белый',
+        priceForeign: 108000,
+        currency: 'CNY',
+        addedOrder: 10,
+        isCutout: false,
+        history: {
+          status: 'repair',
+          label: '1 косметический окрас · без ДТП',
+          lotStatus: 'Проверен',
+          repaints: 'Передний бампер',
+          totalLoss: false,
+          inspection: 'Косметический подкрас переднего бампера, силовая структура кузова в родной краске.'
+        },
+        photos: ['img/dcd_used_356431933.jpg']
+      },
+      {
+        id: '357562956',
+        dcdPath: 'https://www.dongchedi.com/usedcar/357562956',
+        condition: 'used',
+        brand: 'Volvo',
+        model: 'XC90',
+        title: 'Volvo XC90',
+        trim: 'B5 AWD 5-местный',
+        year: 2024,
+        month: '02',
+        ageCategory: 'under_3',
+        mileage: 21000,
+        cc: 1969,
+        engineLabel: '2.0 бензин',
+        fuel: 'Бензин',
+        hp: 250,
+        drive: 'Полный (AWD)',
+        gearbox: 'АКПП',
+        bodyClass: 'suv',
+        bodyLabel: 'Внедорожник',
+        color: 'Чёрный металлик',
+        priceForeign: 328000,
+        currency: 'CNY',
+        addedOrder: 11,
+        isCutout: false,
+        history: {
+          status: 'clean',
+          label: 'Без страховых случаев',
+          lotStatus: '1 владелец',
+          repaints: '0 окрасов',
+          totalLoss: false,
+          inspection: 'Обслуживание у официального дилера, без ДТП. Бюджет > 5 млн ₽ — комиссия сервиса 2-го порога (150 000 ₽).'
+        },
+        photos: ['img/dcd_used_357562956.jpg']
+      },
+      {
+        id: 'CN-9900',
+        dcdPath: 'https://www.dongchedi.com/auto/series/99',
+        condition: 'new',
+        brand: 'Audi',
+        model: 'A6L',
+        title: 'Audi A6L (C8)',
+        trim: '2026 Новый • 45 TFSI Quattro',
+        year: 2026,
+        month: '09',
+        ageCategory: 'under_3',
+        mileage: 0,
+        cc: 1984,
+        engineLabel: '2.0 бензин',
+        fuel: 'Бензин',
+        hp: 245,
+        drive: 'Полный (Quattro)',
+        gearbox: 'Робот',
+        bodyClass: 'sedan',
+        bodyLabel: 'Седан',
+        color: 'Тёмно-серый',
+        priceForeign: 315000,
+        currency: 'CNY',
+        addedOrder: 12,
+        isCutout: true,
+        history: {
+          status: 'clean',
+          label: 'Новый от дилера · комиссия 150к (>5 млн)',
+          lotStatus: 'Новый автомобиль',
+          repaints: 'Заводская плёнка',
+          totalLoss: false,
+          inspection: 'Бизнес-класс с полным приводом Quattro. При бюджете 5–10 млн ₽ действует ставка комиссии 150 000 ₽.'
+        },
+        photos: ['img/dcd_audi_a6l.png']
+      },
+      {
+        id: '357781063',
+        dcdPath: 'https://www.dongchedi.com/usedcar/357781063',
+        condition: 'used',
+        brand: 'Land Rover',
+        model: 'Evoque',
+        title: 'Range Rover Evoque',
+        trim: '2.0T SE 4WD',
+        year: 2016,
+        month: '08',
+        ageCategory: 'over_5',
+        mileage: 94000,
+        cc: 1999,
+        engineLabel: '2.0 бензин',
+        fuel: 'Бензин',
+        hp: 240,
+        drive: 'Полный (4WD)',
+        gearbox: 'АКПП',
+        bodyClass: 'crossover',
+        bodyLabel: 'Кроссовер',
+        color: 'Белый',
+        priceForeign: 74000,
+        currency: 'CNY',
+        addedOrder: 13,
+        isCutout: false,
+        history: {
+          status: 'total',
+          label: 'Тотал в страховой · списание',
+          lotStatus: 'Есть ограничения',
+          repaints: 'Множественные ремонты',
+          totalLoss: true,
+          inspection: 'Внимание: в страховой истории зафиксировано конструктивное списание (тотал). Скрыт фильтром по умолчанию.'
+        },
+        photos: ['img/dcd_used_357781063.jpg']
+      }
+    ];
+
+    const state = {
+      activeTab: 'catalog',
+      favorites: new Set(),
+      favoritesOnly: false,
+      catalogKrdReg: true,
+      activeModalCar: null,
+      modalUtilType: 'personal',
+      modalBodyClass: 'crossover',
+      modalKrdReg: true,
+      manualCondition: 'used',
+      manualCurrency: 'CNY',
+      manualAge: '3_to_5',
+      manualBodyClass: 'crossover',
+      manualKrdReg: true,
+      manualUtilType: 'personal',
+      generalLeadContext: null
+    };
+
+    function formatRub(val) {
+      return Math.round(val).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function formatNum(val) {
+      return Math.round(val).toLocaleString('ru-RU');
+    }
+
+    function formatForeign(val, currency = 'CNY') {
+      const n = Math.round(val).toLocaleString('ru-RU');
+      return currency === 'USD' ? `${n} $` : `${n} ¥`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+      }[m]));
+    }
+
+    // Расчёт через единый проверенный модуль calculator.js
+    function calcChinaCar(car, opts = {}) {
+      if (!window.AutoCalculator || !window.AutoCalculator.calculateChinaTurnkey) return null;
+      return window.AutoCalculator.calculateChinaTurnkey({
+        condition: car.condition,
+        priceForeign: car.priceForeign,
+        priceCurrency: car.currency || 'CNY',
+        engineCc: car.cc,
+        horsepower: car.hp,
+        ageCategory: car.ageCategory,
+        importType: opts.utilType || 'personal',
+        isEv: car.fuel === 'Электро' || car.cc === 0,
+        bodyClass: opts.bodyClass || car.bodyClass || 'crossover',
+        krdRegistration: opts.krdReg !== undefined ? opts.krdReg : state.catalogKrdReg,
+        rates: RATES,
+        chinaSettings: { ...CHINA_SETTINGS, cityLabel: BRAND_CFG.city }
+      });
+    }
+
+    function getCarBasePrice(car) {
+      const c = calcChinaCar(car, { utilType: 'personal', krdReg: state.catalogKrdReg });
+      return c ? c.totalRub : 0;
+    }
+
+    // Подгрузка живых курсов ЦБ РФ с фоллбэком
+    async function loadLiveCbrRates() {
+      updateTickerUI();
+      try {
+        const res = await fetch('https://www.cbr-xml-daily.ru/daily_json.js');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.Valute) {
+          if (data.Valute.CNY) RATES.CNY = data.Valute.CNY.Value / (data.Valute.CNY.Nominal || 1);
+          if (data.Valute.USD) RATES.USD = data.Valute.USD.Value / (data.Valute.USD.Nominal || 1);
+          if (data.Valute.EUR) RATES.EUR = data.Valute.EUR.Value / (data.Valute.EUR.Nominal || 1);
+          if (data.Valute.KRW) RATES.KRW = data.Valute.KRW.Value / (data.Valute.KRW.Nominal || 1000);
+          updateTickerUI();
+          applyFilters();
+          if (state.activeTab === 'calculator') updateManualCalc();
+        }
+      } catch (_) {}
+    }
+
+    function updateTickerUI() {
+      const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setTxt('tickerCny', `${RATES.CNY.toFixed(2)} ₽`);
+      setTxt('tickerUsd', `${RATES.USD.toFixed(2)} ₽`);
+      setTxt('tickerEur', `${RATES.EUR.toFixed(2)} ₽`);
+      setTxt('tickerBankPct', CHINA_SETTINGS.bankMarkupPct);
+      setTxt('tickerExchPct', CHINA_SETTINGS.exchangeMarkupPct);
+      setTxt('tickerBuyoutCny', `${(RATES.CNY * (1 + CHINA_SETTINGS.bankMarkupPct / 100)).toFixed(2)} ₽`);
+      setTxt('tickerExchUsd', `${(RATES.USD * (1 + CHINA_SETTINGS.exchangeMarkupPct / 100)).toFixed(2)} ₽`);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const catalogSec = document.getElementById('sectionCatalog');
+      const calcSec = document.getElementById('sectionCalculator');
+      const navCat = document.getElementById('navTabCatalog');
+      const navCalc = document.getElementById('navTabCalc');
+      const mobCat = document.getElementById('mobileTabCatalog');
+      const mobCalc = document.getElementById('mobileTabCalc');
+
+      if (tab === 'catalog') {
+        catalogSec.classList.remove('hidden');
+        calcSec.classList.add('hidden');
+        navCat.className = 'px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-brand-red text-white shadow-sm';
+        navCalc.className = 'px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-400 hover:text-white';
+        mobCat.className = 'py-2.5 rounded-lg text-sm font-semibold transition-all bg-brand-red text-white';
+        mobCalc.className = 'py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-400';
+      } else {
+        catalogSec.classList.add('hidden');
+        calcSec.classList.remove('hidden');
+        navCalc.className = 'px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-brand-red text-white shadow-sm';
+        navCat.className = 'px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-400 hover:text-white';
+        mobCalc.className = 'py-2.5 rounded-lg text-sm font-semibold transition-all bg-brand-red text-white';
+        mobCat.className = 'py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-400';
+        updateManualCalc();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setConditionFilter(val) {
+      document.getElementById('filterCondition').value = val;
+      document.querySelectorAll('.cond-pill').forEach(b => {
+        const active = b.dataset.condPill === val;
+        b.className = active
+          ? 'cond-pill px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-red text-white transition-all'
+          : 'cond-pill px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all';
+      });
+      applyFilters();
+    }
+
+    function setCatalogKrdReg(isKrd) {
+      state.catalogKrdReg = isKrd;
+      document.getElementById('catRegKrdBtn').className = isKrd
+        ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white/10 text-white transition-all'
+        : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all';
+      document.getElementById('catRegOtherBtn').className = !isKrd
+        ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white/10 text-white transition-all'
+        : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all';
+      applyFilters();
+    }
+
+    function onBrandChange() {
+      const brand = document.getElementById('filterBrand').value;
+      const modelSelect = document.getElementById('filterModel');
+      const models = [...new Set(
+        CARS_DATA.filter(c => !brand || c.brand === brand).map(c => c.model)
+      )];
+      modelSelect.innerHTML = '<option value="">Все модели</option>' +
+        models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const cond = document.getElementById('filterCondition').value;
+      const brand = document.getElementById('filterBrand').value;
+      const model = document.getElementById('filterModel').value;
+      const yearFrom = Number(document.getElementById('filterYearFrom').value) || 0;
+      const yearTo = Number(document.getElementById('filterYearTo').value) || 9999;
+      const priceFrom = Number(document.getElementById('filterPriceFrom').value) || 0;
+      const priceTo = Number(document.getElementById('filterPriceTo').value) || Infinity;
+      const fuel = document.getElementById('filterFuel').value;
+      const passableOnly = document.getElementById('togglePassable').checked;
+      const hideTotal = document.getElementById('toggleHideTotal').checked;
+      const sortBy = document.getElementById('sortSelect').value;
+
+      // Sync quick pills with select
+      document.querySelectorAll('.cond-pill').forEach(b => {
+        const active = b.dataset.condPill === cond;
+        b.className = active
+          ? 'cond-pill px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-red text-white transition-all'
+          : 'cond-pill px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all';
+      });
+
+      const list = CARS_DATA.filter(car => {
+        const basePrice = getCarBasePrice(car);
+        if (cond && car.condition !== cond) return false;
+        if (brand && car.brand !== brand) return false;
+        if (model && car.model !== model) return false;
+        if (car.year < yearFrom || car.year > yearTo) return false;
+        if (basePrice < priceFrom || basePrice > priceTo) return false;
+        if (fuel && car.fuel !== fuel) return false;
+        if (passableOnly && car.ageCategory !== '3_to_5') return false;
+        if (hideTotal && car.history.totalLoss) return false;
+        if (state.favoritesOnly && !state.favorites.has(car.id)) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === 'price_asc') return getCarBasePrice(a) - getCarBasePrice(b);
+        if (sortBy === 'price_desc') return getCarBasePrice(b) - getCarBasePrice(a);
+        if (sortBy === 'mileage_asc') return a.mileage - b.mileage;
+        return a.addedOrder - b.addedOrder;
+      });
+
+      renderCarsGrid(list);
+    }
+
+    function resetFilters() {
+      document.getElementById('filterCondition').value = '';
+      document.getElementById('filterBrand').value = '';
+      onBrandChange();
+      document.getElementById('filterYearFrom').value = '';
+      document.getElementById('filterYearTo').value = '';
+      document.getElementById('filterPriceFrom').value = '';
+      document.getElementById('filterPriceTo').value = '';
+      document.getElementById('filterFuel').value = '';
+      document.getElementById('togglePassable').checked = false;
+      document.getElementById('toggleHideTotal').checked = true;
+      document.getElementById('sortSelect').value = 'fresh';
+      state.favoritesOnly = false;
+      updateFavoritesUI();
+      applyFilters();
+    }
+
+    function renderCarsGrid(cars) {
+      const grid = document.getElementById('carsGrid');
+      const empty = document.getElementById('emptyState');
+      const countBadge = document.getElementById('foundCountBadge');
+
+      countBadge.textContent = `Найдено: ${cars.length} авто`;
+
+      if (cars.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = cars.map(car => {
+        const calc = calcChinaCar(car, { utilType: 'personal', krdReg: state.catalogKrdReg });
+        const priceRub = calc.totalRub;
+        const isFav = state.favorites.has(car.id);
+
+        let histDotClass = 'bg-emerald-400';
+        let histTextClass = 'text-emerald-400';
+        if (car.history.status === 'repair') {
+          histDotClass = 'bg-amber-400';
+          histTextClass = 'text-amber-300';
+        } else if (car.history.status === 'total') {
+          histDotClass = 'bg-brand-red';
+          histTextClass = 'text-red-400';
+        }
+
+        let topLeftBadge = '';
+        if (car.history.totalLoss) {
+          topLeftBadge = `<span class="px-2.5 py-1 rounded-lg bg-brand-red/90 text-white text-[11px] font-semibold">Тотал · списание</span>`;
+        } else if (car.condition === 'new') {
+          topLeftBadge = `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/90 text-slate-950 text-[11px] font-bold">Новый · 0 км</span>`;
+        } else if (car.ageCategory === '3_to_5') {
+          topLeftBadge = `<span class="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white">Проходная · 3–5 лет</span>`;
+        } else {
+          topLeftBadge = `<span class="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-slate-200">Б/У · Уссурийск</span>`;
+        }
+
+        const mileageTxt = car.condition === 'new' ? 'Без пробега' : `${formatNum(car.mileage)} км`;
+        const utilSub = calc.isPreferentialUtil
+          ? `<span class="text-emerald-400">льготный утиль ${formatRub(calc.utilFeeRub)}</span>`
+          : `комм. утиль ${formatRub(calc.utilFeeRub)}`;
+
+        return `
+          <article
+            onclick="openCarModal('${car.id}')"
+            class="group bg-brand-surface border border-white/[0.08] hover:border-white/20 rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:shadow-cardHover"
+          >
+            <div class="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-[#1B2233] via-[#121621] to-[#0D1018]">
+              <img
+                src="${car.photos[0]}"
+                alt="${escapeHtml(car.title)} ${car.year}"
+                loading="lazy"
+                onerror="this.classList.add('hidden')"
+                class="relative z-10 w-full h-full ${car.isCutout ? 'object-contain p-3' : 'object-cover'} transition-transform duration-500 group-hover:scale-105"
+              />
+
+              <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5">
+                ${topLeftBadge}
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleFavorite(event, '${car.id}')"
+                aria-label="Добавить в избранное"
+                class="absolute top-3 right-3 z-20 w-9 h-9 rounded-xl bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/15 flex items-center justify-center transition-all ${isFav ? 'text-brand-red border-brand-red/50' : 'text-white/80 hover:text-white'}"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+              <div class="space-y-2">
+                <div>
+                  <h2 class="font-display font-bold text-lg text-white group-hover:text-brand-red transition-colors leading-snug">
+                    ${escapeHtml(car.title)} <span class="text-slate-400 font-semibold">· ${car.year}</span>
+                  </h2>
+                  <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(car.trim)} <span class="text-slate-600 mx-1">·</span> #${escapeHtml(car.id)}</div>
+                </div>
+
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  ${mileageTxt} <span class="text-slate-600 mx-1">·</span>
+                  ${car.engineLabel} <span class="text-slate-600 mx-1">·</span>
+                  ${car.hp} л.с. <span class="text-slate-600 mx-1">·</span>
+                  ${car.bodyLabel}
+                </p>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
+                  <div class="inline-flex items-center gap-2 ${histTextClass}">
+                    <span class="w-1.5 h-1.5 rounded-full ${histDotClass}"></span>
+                    <span>${escapeHtml(car.history.label)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3.5 border-t border-white/[0.07] flex items-end justify-between gap-2">
+                <div>
+                  <div class="font-display font-extrabold text-xl text-white tracking-tight">~ ${formatRub(priceRub)}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">под ключ (${escapeHtml(BRAND_CFG.cityToLabel)}) · ${utilSub}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-xs font-semibold text-slate-300">${formatForeign(car.priceForeign, car.currency)}</div>
+                  <div class="text-[10px] text-slate-500">комиссия ${formatRub(calc.commissionRub)}</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleFavorite(event, carId) {
+      if (event) event.stopPropagation();
+      if (state.favorites.has(carId)) {
+        state.favorites.delete(carId);
+        showToast('Удалено из избранного', 'info');
+      } else {
+        state.favorites.add(carId);
+        showToast('Добавлено в избранное', 'success');
+      }
+      updateFavoritesUI();
+      applyFilters();
+      if (state.activeModalCar && state.activeModalCar.id === carId) {
+        updateModalFavButton();
+      }
+    }
+
+    function toggleFavoritesOnly() {
+      if (state.activeTab !== 'catalog') switchTab('catalog');
+      if (state.favorites.size === 0 && !state.favoritesOnly) {
+        showToast('Нажмите на иконку сердца в карточке авто, чтобы сохранить его для сравнения', 'info');
+        return;
+      }
+      state.favoritesOnly = !state.favoritesOnly;
+      updateFavoritesUI();
+      applyFilters();
+    }
+
+    function updateFavoritesUI() {
+      const count = state.favorites.size;
+      const badge = document.getElementById('favCounterBadge');
+      const icon = document.getElementById('headerFavIcon');
+      const btn = document.getElementById('headerFavBtn');
+      const chip = document.getElementById('favFilterChip');
+
+      badge.textContent = count;
+      if (count > 0) {
+        badge.className = 'min-w-[20px] h-5 px-1.5 rounded-md bg-brand-red text-xs font-semibold flex items-center justify-center text-white';
+        icon.setAttribute('fill', 'currentColor');
+        icon.classList.add('text-brand-red');
+      } else {
+        badge.className = 'min-w-[20px] h-5 px-1.5 rounded-md bg-white/[0.08] text-xs font-semibold flex items-center justify-center text-slate-300';
+        icon.setAttribute('fill', 'none');
+        icon.classList.remove('text-brand-red');
+      }
+
+      if (state.favoritesOnly) {
+        btn.classList.add('border-brand-red/60', 'bg-brand-red/10');
+        chip.classList.remove('hidden');
+        chip.classList.add('inline-flex');
+      } else {
+        btn.classList.remove('border-brand-red/60', 'bg-brand-red/10');
+        chip.classList.add('hidden');
+        chip.classList.remove('inline-flex');
+      }
+    }
+
+    // Модальное окно детальной карточки авто
+    function openCarModal(carId) {
+      const car = CARS_DATA.find(c => c.id === carId);
+      if (!car) return;
+
+      state.activeModalCar = car;
+      state.modalUtilType = 'personal';
+      state.modalBodyClass = car.bodyClass || 'crossover';
+      state.modalKrdReg = state.catalogKrdReg;
+
+      document.getElementById('modalTitle').textContent = `${car.title} · ${car.year}`;
+      document.getElementById('modalSubtitle').textContent = `${car.trim} • ${car.condition === 'new' ? 'Новый (прямой маршрут ' + BRAND_CFG.cityToLabel + ')' : 'Б/У (через Уссурийск)'}`;
+
+      const passBadge = document.getElementById('modalPassBadge');
+      if (car.condition === 'new') {
+        passBadge.textContent = 'Новый авто · 0 км';
+        passBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold';
+      } else if (car.ageCategory === '3_to_5') {
+        passBadge.textContent = 'Проходная · 3–5 лет';
+        passBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold';
+      } else if (car.ageCategory === 'under_3') {
+        passBadge.textContent = 'До 3 лет';
+        passBadge.className = 'px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[11px] font-semibold';
+      } else {
+        passBadge.textContent = 'Старше 5 лет';
+        passBadge.className = 'px-2 py-0.5 rounded-md bg-white/[0.08] border border-white/15 text-slate-300 text-[11px] font-semibold';
+      }
+
+      selectModalPhoto(0);
+      const thumbs = document.getElementById('modalThumbs');
+      if (car.photos.length > 1) {
+        thumbs.classList.remove('hidden');
+        thumbs.classList.add('grid');
+        thumbs.innerHTML = car.photos.map((src, idx) => `
+          <button
+            type="button"
+            onclick="selectModalPhoto(${idx})"
+            id="modalThumb_${idx}"
+            class="relative aspect-[16/10] rounded-xl overflow-hidden bg-brand-elevated border-2 ${idx === 0 ? 'border-brand-red' : 'border-white/[0.08] opacity-70 hover:opacity-100'} transition-all"
+          >
+            <img src="${src}" alt="Ракурс ${idx + 1}" onerror="this.classList.add('hidden')" class="w-full h-full object-cover" />
+            <span class="absolute bottom-1 right-1.5 text-[10px] font-semibold text-white/80 bg-black/50 px-1.5 rounded">${idx + 1}</span>
+          </button>
+        `).join('');
+      } else {
+        thumbs.classList.add('hidden');
+        thumbs.classList.remove('grid');
+        thumbs.innerHTML = '';
+      }
+
+      const specs = [
+        { k: 'Год / месяц', v: `${car.year} / ${car.month}` },
+        { k: 'Пробег', v: car.condition === 'new' ? '0 км (Новый)' : `${formatNum(car.mileage)} км` },
+        { k: 'Объём', v: car.cc === 0 ? 'Электро (EV)' : `${formatNum(car.cc)} см³` },
+        { k: 'Мощность', v: `${car.hp} л.с.` },
+        { k: 'Топливо', v: car.fuel },
+        { k: 'Привод', v: car.drive },
+        { k: 'Коробка', v: car.gearbox },
+        { k: 'Кузов / Цвет', v: `${car.bodyLabel} · ${car.color}` }
+      ];
+      document.getElementById('modalSpecsGrid').innerHTML = specs.map(s => `
+        <div class="p-2.5 rounded-xl bg-brand-surface border border-white/[0.06]">
+          <div class="text-[11px] text-slate-400">${s.k}</div>
+          <div class="text-xs sm:text-sm font-semibold text-white mt-0.5">${escapeHtml(s.v)}</div>
+        </div>
+      `).join('');
+
+      const histPill = document.getElementById('modalHistoryPill');
+      if (car.history.status === 'clean') {
+        histPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold';
+        histPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${escapeHtml(car.history.label)}`;
+      } else if (car.history.status === 'repair') {
+        histPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold';
+        histPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${escapeHtml(car.history.label)}`;
+      } else {
+        histPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-red/15 border border-brand-red/40 text-red-400 text-xs font-semibold';
+        histPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>${escapeHtml(car.history.label)}`;
+      }
+
+      document.getElementById('modalAccidentsVal').textContent = car.history.lotStatus;
+      document.getElementById('modalRepairVal').textContent = car.history.repaints;
+      const totalVal = document.getElementById('modalTotalVal');
+      if (car.history.totalLoss) {
+        totalVal.textContent = 'Да (Тотал)';
+        totalVal.className = 'text-sm font-semibold text-red-400 mt-0.5';
+      } else {
+        totalVal.textContent = 'Нет';
+        totalVal.className = 'text-sm font-semibold text-emerald-400 mt-0.5';
+      }
+      document.getElementById('modalInspectionText').textContent = car.history.inspection;
+
+      document.getElementById('modalLeadForm').reset();
+      // Без предустановленной галочки по 152-ФЗ РФ
+      document.getElementById('modalLeadForm').classList.remove('hidden');
+      document.getElementById('modalLeadSuccess').classList.add('hidden');
+
+      updateModalFavButton();
+      setModalUtil('personal');
+
+      const modal = document.getElementById('carModal');
+      const modalCard = modal.firstElementChild;
+      if (modalCard) modalCard.scrollTop = 0;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function selectModalPhoto(idx) {
+      const car = state.activeModalCar;
+      if (!car) return;
+      const img = document.getElementById('modalMainImg');
+      img.classList.remove('hidden');
+      img.className = `relative z-10 w-full h-full ${car.isCutout && idx === 0 ? 'object-contain p-4' : 'object-cover'}`;
+      img.src = car.photos[idx];
+      document.getElementById('modalPhotoCaption').textContent = `Лот #${car.id} • Прямая ссылка скрыта на витрине`;
+
+      car.photos.forEach((_, i) => {
+        const btn = document.getElementById(`modalThumb_${i}`);
+        if (!btn) return;
+        btn.className = i === idx
+          ? 'relative aspect-[16/10] rounded-xl overflow-hidden bg-brand-elevated border-2 border-brand-red transition-all'
+          : 'relative aspect-[16/10] rounded-xl overflow-hidden bg-brand-elevated border-2 border-white/[0.08] opacity-70 hover:opacity-100 transition-all';
+      });
+    }
+
+    function toggleCurrentModalFav() {
+      if (!state.activeModalCar) return;
+      toggleFavorite(null, state.activeModalCar.id);
+    }
+
+    function updateModalFavButton() {
+      const car = state.activeModalCar;
+      if (!car) return;
+      const btn = document.getElementById('modalFavBtn');
+      const isFav = state.favorites.has(car.id);
+      btn.className = `w-10 h-10 rounded-xl bg-brand-elevated border flex items-center justify-center transition-colors ${isFav ? 'border-brand-red/60 text-brand-red' : 'border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-brand-red'}`;
+      btn.querySelector('svg').setAttribute('fill', isFav ? 'currentColor' : 'none');
+    }
+
+    function setModalUtil(type) {
+      state.modalUtilType = type;
+      renderModalSmeta();
+    }
+
+    function setModalReg(isKrd) {
+      state.modalKrdReg = isKrd;
+      renderModalSmeta();
+    }
+
+    function setModalBody(bodyClass) {
+      state.modalBodyClass = bodyClass;
+      renderModalSmeta();
+    }
+
+    function renderModalSmeta() {
+      const car = state.activeModalCar;
+      if (!car) return;
+
+      const btnP = document.getElementById('modalUtilPersonal');
+      const btnC = document.getElementById('modalUtilCommercial');
+      if (state.modalUtilType === 'personal') {
+        btnP.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold bg-brand-red text-white transition-all';
+        btnC.className = 'py-2 px-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all';
+      } else {
+        btnC.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold bg-brand-red text-white transition-all';
+        btnP.className = 'py-2 px-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all';
+      }
+
+      // Secondary route switch inside modal (New: Krasnodar vs Region; Used: Body dimensions)
+      const routeWrap = document.getElementById('modalRouteSwitchWrap');
+      if (car.condition === 'new') {
+        routeWrap.innerHTML = `
+          <div class="grid grid-cols-2 bg-brand-surface p-1 rounded-xl border border-white/[0.08]">
+            <button type="button" onclick="setModalReg(true)" class="py-1.5 px-2 rounded-lg text-xs font-semibold ${state.modalKrdReg ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white'} transition-all">${escapeHtml(BRAND_CFG.regBaseLabel)} (${formatNum(CHINA_SETTINGS.newBrokerKrdRub)} ₽)</button>
+            <button type="button" onclick="setModalReg(false)" class="py-1.5 px-2 rounded-lg text-xs font-semibold ${!state.modalKrdReg ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white'} transition-all">Другой регион (${formatNum(CHINA_SETTINGS.newBrokerOtherRub)} ₽)</button>
+          </div>
+        `;
+      } else {
+        const del = CHINA_SETTINGS.usedRfDeliveryByBody;
+        routeWrap.innerHTML = `
+          <div class="grid grid-cols-3 bg-brand-surface p-1 rounded-xl border border-white/[0.08] gap-1">
+            <button type="button" onclick="setModalBody('sedan')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold ${state.modalBodyClass === 'sedan' ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white'}">Седан ${Math.round(del.sedan/1000)}к</button>
+            <button type="button" onclick="setModalBody('crossover')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold ${state.modalBodyClass === 'crossover' ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white'}">Кросс ${Math.round(del.crossover/1000)}к</button>
+            <button type="button" onclick="setModalBody('suv')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold ${state.modalBodyClass === 'suv' ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white'}">Внед ${Math.round(del.suv/1000)}к</button>
+          </div>
+        `;
+      }
+
+      const calc = calcChinaCar(car, {
+        utilType: state.modalUtilType,
+        krdReg: state.modalKrdReg,
+        bodyClass: state.modalBodyClass
+      });
+
+      const rows = [
+        { label: `Выкуп авто (${formatForeign(car.priceForeign, car.currency)} + ${calc.bankMarkupPct}% банк)`, val: formatRub(calc.carBuyoutRub) },
+        { label: calc.logisticsLabel.replace(/:$/, ''), val: formatRub(calc.chinaLogisticsRub) }
+      ];
+      if (calc.condition === 'used') {
+        rows.push({ label: `Доставка по РФ (${BRAND_CFG.cityToLabel}, автовоз)`, val: formatRub(calc.rfDeliveryRub) });
+      }
+      rows.push({ label: `Пошлина ТКС (${calc.dutyTag}) + сбор ФТС`, val: formatRub(calc.customsDutyRub + calc.customsFeeRub) });
+      rows.push({
+        label: calc.isPreferentialUtil ? 'Утильсбор (льготный физлицо)' : 'Утильсбор (коммерческий, >160 л.с. / юрлицо)',
+        val: formatRub(calc.utilFeeRub),
+        highlight: !calc.isPreferentialUtil
+      });
+      rows.push({ label: calc.brokerLabel.replace(/:$/, ''), val: formatRub(calc.brokerRub) });
+      if (calc.condition === 'new') {
+        rows.push({ label: `Лаборатория (${formatNum(calc.labRub)} ₽) + СВХ (12–15к)`, val: formatRub(calc.labRub + calc.svhRub) });
+      }
+      rows.push({ label: `Комиссия ${BRAND_CFG.commSuffix} (${calc.commissionTierLabel})`, val: formatRub(calc.commissionRub) });
+
+      document.getElementById('modalBreakdown').innerHTML = rows.map(r => `
+        <div class="flex items-start justify-between gap-3">
+          <span class="text-slate-400">${escapeHtml(r.label)}</span>
+          <span class="font-semibold shrink-0 ${r.highlight ? 'text-amber-300' : 'text-white'}">${r.val}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('modalFinalPrice').textContent = `~ ${formatRub(calc.totalRub)}`;
+    }
+
+    function submitCarLead(event) {
+      event.preventDefault();
+      const car = state.activeModalCar;
+      if (!car) return;
+
+      const name = document.getElementById('leadName').value.trim();
+      const phoneInput = document.getElementById('leadPhone');
+      const phone = phoneInput.value.trim();
+      if (!isValidRuPhone(phone)) {
+        phoneInput.setCustomValidity('Введите номер полностью: +7 (999) 000-00-00');
+        phoneInput.reportValidity();
+        showToast('Укажите корректный номер: +7 (999) 000-00-00', 'info');
+        phoneInput.focus();
+        return;
+      }
+      phoneInput.setCustomValidity('');
+      const calc = calcChinaCar(car, {
+        utilType: state.modalUtilType,
+        krdReg: state.modalKrdReg,
+        bodyClass: state.modalBodyClass
+      });
+
+      const utilLabel = calc.isPreferentialUtil ? 'Физлицо (льготный)' : 'Коммерческий';
+      const routeNote = car.condition === 'new'
+        ? `Новый → ${BRAND_CFG.city || 'РФ'} (прописка: ${state.modalKrdReg ? 'Базовая 60к' : 'Регион 75к'})`
+        : `Б/У → Уссурийск → ${BRAND_CFG.city || 'РФ'} (автовоз ${formatRub(calc.rfDeliveryRub)})`;
+
+      document.getElementById('amoCrmPayload').innerHTML = `
+        <div><span class="text-slate-500">Клиент:</span> <span class="text-white">${escapeHtml(name)}</span> • <span class="text-white">${escapeHtml(phone)}</span></div>
+        <div><span class="text-slate-500">Авто:</span> ${escapeHtml(car.title)} ${escapeHtml(car.trim)} (${car.year}, ${car.condition === 'new' ? 'Новый' : formatNum(car.mileage) + ' км'})</div>
+        <div><span class="text-slate-500">Маршрут:</span> ${escapeHtml(routeNote)}</div>
+        <div><span class="text-slate-500">Смета (${utilLabel}):</span> <span class="text-emerald-400 font-semibold">${formatRub(calc.totalRub)}</span> (Комиссия ${formatRub(calc.commissionRub)})</div>
+        <div class="pt-1 mt-1 border-t border-white/10">
+          <span class="text-amber-400 font-semibold">[СКРЫТО НА САЙТЕ] Лот ID:</span> ${escapeHtml(car.id)}<br/>
+          <span class="text-amber-400 font-semibold">Прямая ссылка менеджеру:</span> <span class="underline text-sky-300">${escapeHtml(car.dcdPath)}</span>
+        </div>
+      `;
+
+      document.getElementById('modalLeadForm').classList.add('hidden');
+      document.getElementById('modalLeadSuccess').classList.remove('hidden');
+      showToast('Заявка передана в amoCRM со скрытой ссылкой на лот', 'success');
+    }
+
+    // Вкладка 2: Ручной калькулятор «Свой расчёт»
+    function setManualCondition(cond) {
+      state.manualCondition = cond;
+      if (cond === 'used') state.manualCurrency = 'CNY';
+
+      const btnU = document.getElementById('calcCondUsed');
+      const btnN = document.getElementById('calcCondNew');
+      const isNew = cond === 'new';
+
+      btnU.className = !isNew
+        ? 'py-2.5 px-3 rounded-lg text-sm font-semibold bg-brand-red text-white transition-all'
+        : 'py-2.5 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all';
+      btnN.className = isNew
+        ? 'py-2.5 px-3 rounded-lg text-sm font-semibold bg-brand-red text-white transition-all'
+        : 'py-2.5 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all';
+
+      document.getElementById('calcUsedBodyWrap').classList.toggle('hidden', isNew);
+      document.getElementById('calcAgeSection').classList.toggle('hidden', isNew);
+      document.getElementById('calcNewRegWrap').classList.toggle('hidden', !isNew);
+      document.getElementById('calcCurrencyToggleWrap').classList.toggle('hidden', !isNew);
+
+      renderManualChips();
+      updateManualCalc();
+    }
+
+    function setManualCurrency(curr) {
+      state.manualCurrency = curr;
+      document.getElementById('currBtnCny').className = curr === 'CNY'
+        ? 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-brand-red text-white'
+        : 'px-2.5 py-0.5 rounded-md text-xs font-medium text-slate-400 hover:text-white';
+      document.getElementById('currBtnUsd').className = curr === 'USD'
+        ? 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-brand-red text-white'
+        : 'px-2.5 py-0.5 rounded-md text-xs font-medium text-slate-400 hover:text-white';
+
+      const pInput = document.getElementById('calcPriceForeign');
+      if (curr === 'USD' && Number(pInput.value) > 70000) pInput.value = '21500';
+      if (curr === 'CNY' && Number(pInput.value) < 40000) pInput.value = '145000';
+      renderManualChips();
+      updateManualCalc();
+    }
+
+    function renderManualChips() {
+      const wrap = document.getElementById('calcPriceChips');
+      let chips = [];
+      if (state.manualCondition === 'new' && state.manualCurrency === 'USD') {
+        chips = [[18500, '18 500 $'], [21500, '21 500 $'], [28000, '28 000 $'], [35000, '35 000 $']];
+      } else if (state.manualCondition === 'new') {
+        chips = [[145000, '145 тыс ¥ (Monjaro)'], [152000, '152 тыс ¥ (Camry)'], [239000, '239 тыс ¥ (BMW 3)'], [315000, '315 тыс ¥ (A6L)']];
+      } else {
+        chips = [[108000, '108 тыс ¥'], [132000, '132 тыс ¥ (Monjaro)'], [218000, '218 тыс ¥ (Li L7)'], [328000, '328 тыс ¥ (XC90)']];
+      }
+      wrap.innerHTML = chips.map(([v, l]) =>
+        `<button type="button" onclick="setManualPrice(${v})" class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-xs text-slate-300 transition-colors">${l}</button>`
+      ).join('');
+    }
+
+    function setManualPrice(val) {
+      document.getElementById('calcPriceForeign').value = val;
+      updateManualCalc();
+    }
+
+    function setManualBody(bodyClass) {
+      state.manualBodyClass = bodyClass;
+      const del = CHINA_SETTINGS.usedRfDeliveryByBody;
+      document.querySelectorAll('.calc-body-btn').forEach(btn => {
+        const active = btn.dataset.body === bodyClass;
+        btn.className = active
+          ? 'calc-body-btn h-12 px-2 rounded-xl bg-brand-elevated border border-brand-red text-white text-xs sm:text-sm font-semibold transition-all flex flex-col items-center justify-center'
+          : 'calc-body-btn h-12 px-2 rounded-xl bg-brand-elevated border border-white/[0.08] text-slate-300 text-xs sm:text-sm font-medium transition-all flex flex-col items-center justify-center';
+        const priceSpan = btn.querySelectorAll('span')[1];
+        if (priceSpan && del[btn.dataset.body]) {
+          priceSpan.textContent = formatRub(del[btn.dataset.body]);
+        }
+      });
+      updateManualCalc();
+    }
+
+    function setManualKrdReg(isKrd) {
+      state.manualKrdReg = isKrd;
+      document.getElementById('calcRegKrdBtn').className = isKrd
+        ? 'h-12 px-3 rounded-xl bg-brand-elevated border border-brand-red text-white text-xs sm:text-sm font-semibold flex flex-col items-start justify-center'
+        : 'h-12 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] text-slate-300 text-xs sm:text-sm font-medium flex flex-col items-start justify-center';
+      document.getElementById('calcRegOtherBtn').className = !isKrd
+        ? 'h-12 px-3 rounded-xl bg-brand-elevated border border-brand-red text-white text-xs sm:text-sm font-semibold flex flex-col items-start justify-center'
+        : 'h-12 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] text-slate-300 text-xs sm:text-sm font-medium flex flex-col items-start justify-center';
+      updateManualCalc();
+    }
+
+    function setManualAge(age) {
+      state.manualAge = age;
+      document.querySelectorAll('.calc-age-btn').forEach(btn => {
+        btn.className = btn.dataset.age === age
+          ? 'calc-age-btn h-11 px-3 rounded-xl bg-brand-elevated border border-brand-red text-white text-sm font-semibold transition-all'
+          : 'calc-age-btn h-11 px-3 rounded-xl bg-brand-elevated border border-white/[0.08] text-slate-300 text-sm font-medium hover:border-white/20 transition-all';
+      });
+      updateManualCalc();
+    }
+
+    function setManualUtil(type) {
+      state.manualUtilType = type;
+      const btnP = document.getElementById('calcUtilPersonal');
+      const btnC = document.getElementById('calcUtilCommercial');
+      if (type === 'personal') {
+        btnP.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold bg-brand-red text-white transition-all';
+        btnC.className = 'py-2.5 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all';
+      } else {
+        btnC.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold bg-brand-red text-white transition-all';
+        btnP.className = 'py-2.5 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all';
+      }
+      updateManualCalc();
+    }
+
+    function setManualEvPreset() {
+      document.getElementById('calcCc').value = '0';
+      const hpEl = document.getElementById('calcHp');
+      if (Number(hpEl.value) === 238) hpEl.value = '272';
+      updateManualCalc();
+    }
+
+    function getCurrentManualCalc() {
+      const priceForeign = Math.max(0, Number(document.getElementById('calcPriceForeign').value) || 0);
+      const rawCc = Number(document.getElementById('calcCc').value);
+      const cc = isNaN(rawCc) ? 1969 : Math.max(0, rawCc);
+      const hp = Math.max(50, Number(document.getElementById('calcHp').value) || (cc === 0 ? 272 : 238));
+      return window.AutoCalculator.calculateChinaTurnkey({
+        condition: state.manualCondition,
+        priceForeign,
+        priceCurrency: state.manualCurrency,
+        engineCc: cc,
+        horsepower: hp,
+        ageCategory: state.manualCondition === 'new' ? 'under_3' : state.manualAge,
+        importType: state.manualUtilType,
+        isEv: cc === 0,
+        bodyClass: state.manualBodyClass,
+        krdRegistration: state.manualKrdReg,
+        rates: RATES,
+        chinaSettings: { ...CHINA_SETTINGS, cityLabel: BRAND_CFG.city }
+      });
+    }
+
+    function updateManualCalc() {
+      const calc = getCurrentManualCalc();
+      if (!calc) return;
+
+      document.getElementById('calcPriceHint').textContent = formatForeign(calc.priceForeign, calc.currency);
+      document.getElementById('manualTotalRub').textContent = `~ ${formatRub(calc.totalRub)}`;
+
+      const badge = document.getElementById('manualPassBadge');
+      if (calc.condition === 'new') {
+        badge.textContent = 'Новый авто (до 3 лет)';
+        badge.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold';
+      } else if (state.manualAge === '3_to_5') {
+        badge.textContent = 'Проходная 3–5 лет';
+        badge.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold';
+      } else if (state.manualAge === 'under_3') {
+        badge.textContent = 'До 3 лет';
+        badge.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-semibold';
+      } else {
+        badge.textContent = 'Старше 5 лет';
+        badge.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-white/[0.08] border border-white/15 text-slate-300 text-xs font-semibold';
+      }
+
+      const noteEl = document.getElementById('calcUtilNote');
+      if (state.manualUtilType === 'personal' && !calc.isPreferentialUtil) {
+        noteEl.textContent = calc.utilReason || (calc.horsepower > 160
+          ? `Мощность свыше 160 л.с. (${calc.horsepower} л.с.) — по закону РФ применён коммерческий утильсбор.`
+          : `Объём двигателя свыше 3 000 см³ — по закону РФ применён коммерческий утильсбор.`);
+        noteEl.className = 'text-xs text-amber-300 mt-2';
+      } else {
+        noteEl.textContent = 'Льготный утиль (3 400 / 5 200 ₽) действует при ввозе физлицом только до 160 л.с. и до 3 000 см³.';
+        noteEl.className = 'text-xs text-slate-500 mt-2';
+      }
+
+      const rows = [
+        { label: `Выкуп авто (${formatForeign(calc.priceForeign, calc.currency)} + ${calc.bankMarkupPct}% банк)`, val: formatRub(calc.carBuyoutRub) },
+        { label: calc.logisticsLabel.replace(/:$/, ''), val: formatRub(calc.chinaLogisticsRub) }
+      ];
+      if (calc.condition === 'used') {
+        rows.push({ label: `Автовоз по РФ (${BRAND_CFG.cityToLabel})`, val: formatRub(calc.rfDeliveryRub) });
+      }
+      rows.push({ label: `Пошлина ТКС (${calc.dutyTag}) + сбор ФТС`, val: formatRub(calc.customsDutyRub + calc.customsFeeRub) });
+      rows.push({
+        label: calc.isPreferentialUtil ? 'Утильсбор (льготный физлицо)' : 'Утильсбор (коммерческий)',
+        val: formatRub(calc.utilFeeRub),
+        highlight: !calc.isPreferentialUtil
+      });
+      rows.push({ label: calc.brokerLabel.replace(/:$/, ''), val: formatRub(calc.brokerRub) });
+      if (calc.condition === 'new') {
+        rows.push({ label: `Лаборатория (${formatNum(calc.labRub)} ₽) + СВХ (12–15к)`, val: formatRub(calc.labRub + calc.svhRub) });
+      }
+      rows.push({ label: `Комиссия ${BRAND_CFG.commSuffix} (${calc.commissionTierLabel})`, val: formatRub(calc.commissionRub) });
+
+      document.getElementById('manualBreakdown').innerHTML = rows.map(r => `
+        <div class="flex items-start justify-between gap-3">
+          <span class="text-slate-400">${escapeHtml(r.label)}</span>
+          <span class="font-semibold shrink-0 ${r.highlight ? 'text-amber-300' : 'text-white'}">${r.val}</span>
+        </div>
+      `).join('');
+    }
+
+    // Общее модальное окно заявки
+    function openGeneralLeadModal() {
+      state.generalLeadContext = null;
+      document.getElementById('generalModalTitle').textContent = 'Оставить заявку на подбор';
+      document.getElementById('generalModalSubtitle').textContent = 'Подберём проверенные авто в Китае под ваш бюджет';
+      document.getElementById('generalLeadContextBox').classList.add('hidden');
+      document.getElementById('generalLeadForm').reset();
+      // Без предустановленной галочки по 152-ФЗ РФ
+      document.getElementById('generalLeadForm').classList.remove('hidden');
+      document.getElementById('generalLeadSuccess').classList.add('hidden');
+
+      const m = document.getElementById('generalLeadModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function openManualLeadModal() {
+      const calc = getCurrentManualCalc();
+      const lotNote = document.getElementById('calcLotNote').value.trim();
+      const dest = BRAND_CFG.city || 'РФ';
+      const route = calc.condition === 'new' ? `Новый Китай -> ${dest}` : `Б/У Китай -> Уссурийск -> ${dest}`;
+      const summary = `${route}: ${formatForeign(calc.priceForeign, calc.currency)}, ${calc.engineCc === 0 ? 'EV' : calc.engineCc + ' см³'}, ${calc.horsepower} л.с. -> Итого: ${formatRub(calc.totalRub)}`;
+      state.generalLeadContext = { summary, lotNote };
+
+      document.getElementById('generalModalTitle').textContent = 'Отправить расчёт менеджеру';
+      document.getElementById('generalModalSubtitle').textContent = 'Закрепим смету и подберём живые варианты на Dongchedi';
+      const ctxBox = document.getElementById('generalLeadContextBox');
+      ctxBox.textContent = summary;
+      ctxBox.classList.remove('hidden');
+
+      document.getElementById('generalLeadForm').reset();
+      // Без предустановленной галочки по 152-ФЗ РФ
+      document.getElementById('generalLeadForm').classList.remove('hidden');
+      document.getElementById('generalLeadSuccess').classList.add('hidden');
+
+      const m = document.getElementById('generalLeadModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function submitGeneralLead(event) {
+      event.preventDefault();
+      const name = document.getElementById('genName').value.trim();
+      const phoneInput = document.getElementById('genPhone');
+      const phone = phoneInput.value.trim();
+      if (!isValidRuPhone(phone)) {
+        phoneInput.setCustomValidity('Введите номер полностью: +7 (999) 000-00-00');
+        phoneInput.reportValidity();
+        showToast('Укажите корректный номер: +7 (999) 000-00-00', 'info');
+        phoneInput.focus();
+        return;
+      }
+      phoneInput.setCustomValidity('');
+      const comment = document.getElementById('genComment').value.trim();
+
+      const ctx = state.generalLeadContext;
+      document.getElementById('generalAmoPreview').innerHTML = `
+        <div class="text-amber-400 font-bold mb-1">amoCRM • Новая сделка</div>
+        <div><span class="text-slate-500">Контакт:</span> ${escapeHtml(name)} (${escapeHtml(phone)})</div>
+        ${ctx ? `<div><span class="text-slate-500">Расчёт:</span> ${escapeHtml(ctx.summary)}</div>` : '<div><span class="text-slate-500">Источник:</span> Главная форма подбора</div>'}
+        ${ctx && ctx.lotNote ? `<div><span class="text-amber-400">Модель/ссылка менеджеру:</span> ${escapeHtml(ctx.lotNote)}</div>` : ''}
+        ${comment ? `<div><span class="text-slate-500">Комментарий:</span> ${escapeHtml(comment)}</div>` : ''}
+      `;
+
+      document.getElementById('generalLeadForm').classList.add('hidden');
+      document.getElementById('generalLeadSuccess').classList.remove('hidden');
+      showToast('Заявка успешно передана в amoCRM', 'success');
+    }
+
+    // Админ-панель экономики
+    function openAdminModal() {
+      const s = CHINA_SETTINGS;
+      const setVal = (id, v) => { document.getElementById(id).value = v; };
+      setVal('admBankPct', s.bankMarkupPct);
+      setVal('admExchPct', s.exchangeMarkupPct);
+      setVal('admComm1', s.commUpTo5M);
+      setVal('admComm2', s.comm5to10M);
+      setVal('admComm3', s.commOver10M);
+      setVal('admCommBasis', s.commissionBasis);
+      setVal('admUsedChinaCny', s.usedChinaLogisticsCny);
+      setVal('admUsedBrokerRub', s.usedBrokerRub);
+      setVal('admRfSedan', s.usedRfDeliveryByBody.sedan);
+      setVal('admRfCross', s.usedRfDeliveryByBody.crossover);
+      setVal('admRfSuv', s.usedRfDeliveryByBody.suv);
+      setVal('admNewUsd', s.newLogisticsUsd);
+      setVal('admNewBrokerKrd', s.newBrokerKrdRub);
+      setVal('admNewBrokerOther', s.newBrokerOtherRub);
+      setVal('admNewLab', s.newLabRub);
+      setVal('admNewSvh', s.newSvhRub);
+
+      const m = document.getElementById('adminModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function applyAdminSettings() {
+      const getNum = (id, fb) => {
+        const v = parseFloat(document.getElementById(id).value);
+        return isNaN(v) ? fb : v;
+      };
+      CHINA_SETTINGS.bankMarkupPct = getNum('admBankPct', 2);
+      CHINA_SETTINGS.exchangeMarkupPct = getNum('admExchPct', 8);
+      CHINA_SETTINGS.commUpTo5M = getNum('admComm1', 100000);
+      CHINA_SETTINGS.comm5to10M = getNum('admComm2', 150000);
+      CHINA_SETTINGS.commOver10M = getNum('admComm3', 200000);
+      CHINA_SETTINGS.commissionBasis = document.getElementById('admCommBasis').value || 'budget';
+      CHINA_SETTINGS.usedChinaLogisticsCny = getNum('admUsedChinaCny', 12000);
+      CHINA_SETTINGS.usedBrokerRub = getNum('admUsedBrokerRub', 55000);
+      CHINA_SETTINGS.usedRfDeliveryByBody = {
+        sedan: getNum('admRfSedan', 200000),
+        crossover: getNum('admRfCross', 220000),
+        suv: getNum('admRfSuv', 240000)
+      };
+      CHINA_SETTINGS.newLogisticsUsd = getNum('admNewUsd', 2900);
+      CHINA_SETTINGS.newBrokerKrdRub = getNum('admNewBrokerKrd', 60000);
+      CHINA_SETTINGS.newBrokerOtherRub = getNum('admNewBrokerOther', 75000);
+      CHINA_SETTINGS.newLabRub = getNum('admNewLab', 37000);
+      CHINA_SETTINGS.newSvhRub = getNum('admNewSvh', 13500);
+
+      updateTickerUI();
+      applyFilters();
+      setManualBody(state.manualBodyClass);
+      updateManualCalc();
+      if (state.activeModalCar) renderModalSmeta();
+      closeModal('adminModal');
+      showToast('Ставки экономики обновлены во всём каталоге', 'success');
+    }
+
+    function resetAdminSettings() {
+      CHINA_SETTINGS = JSON.parse(JSON.stringify(DEFAULT_CHINA_SETTINGS));
+      openAdminModal();
+      updateTickerUI();
+      applyFilters();
+      setManualBody(state.manualBodyClass);
+      updateManualCalc();
+      if (state.activeModalCar) renderModalSmeta();
+      showToast('Настройки сброшены на стандартные', 'info');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function handleModalBackdropClick(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal('carModal');
+        closeModal('generalLeadModal');
+        closeModal('adminModal');
+      }
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const borderClass = type === 'success' ? 'border-emerald-500/40' : 'border-white/15';
+      const dotClass = type === 'success' ? 'bg-emerald-400' : 'bg-brand-red';
+
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-brand-surface/95 backdrop-blur-xl border ${borderClass} shadow-2xl text-xs sm:text-sm text-slate-100 transition-all duration-300 translate-y-2 opacity-0`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotClass} shrink-0"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function extractRuPhoneDigits(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.length >= 12 && digits[0] === '7' && (digits[1] === '7' || digits[1] === '8')) {
+        digits = digits.slice(2);
+      } else if (digits[0] === '7' || digits[0] === '8') {
+        digits = digits.slice(1);
+      }
+      return digits.slice(0, 10);
+    }
+
+    function formatRuPhoneDisplay(subDigits) {
+      if (!subDigits) return '';
+      let out = '+7 (' + subDigits.slice(0, 3);
+      if (subDigits.length > 3) out += ') ' + subDigits.slice(3, 6);
+      if (subDigits.length > 6) out += '-' + subDigits.slice(6, 8);
+      if (subDigits.length > 8) out += '-' + subDigits.slice(8, 10);
+      return out;
+    }
+
+    function isValidRuPhone(val) {
+      return /^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/.test(String(val || '').trim());
+    }
+
+    function attachRuPhoneMask(inputEl) {
+      if (!inputEl) return;
+
+      inputEl.addEventListener('focus', () => {
+        if (!inputEl.value.trim()) {
+          inputEl.value = '+7 (';
+          requestAnimationFrame(() => {
+            const len = inputEl.value.length;
+            inputEl.setSelectionRange(len, len);
+          });
+        }
+      });
+
+      inputEl.addEventListener('blur', () => {
+        if (!extractRuPhoneDigits(inputEl.value)) {
+          inputEl.value = '';
+        }
+        inputEl.setCustomValidity('');
+      });
+
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key !== 'Backspace') return;
+        const pos = inputEl.selectionStart;
+        const end = inputEl.selectionEnd;
+        if (pos === null || pos !== end) return;
+        const val = inputEl.value;
+        if (pos <= 4 && val.startsWith('+7 (')) {
+          e.preventDefault();
+          inputEl.value = '';
+          return;
+        }
+        if (pos > 4 && /\D/.test(val[pos - 1])) {
+          e.preventDefault();
+          let i = pos - 1;
+          while (i > 4 && /\D/.test(val[i])) i--;
+          if (i >= 4 && /\d/.test(val[i])) {
+            const nextRaw = val.slice(0, i) + val.slice(pos);
+            const digits = extractRuPhoneDigits(nextRaw);
+            inputEl.value = formatRuPhoneDisplay(digits) || '+7 (';
+          }
+        }
+      });
+
+      inputEl.addEventListener('input', (e) => {
+        inputEl.setCustomValidity('');
+        const raw = inputEl.value;
+        const rawDigits = raw.replace(/\D/g, '');
+        const isDelete = Boolean(e && e.inputType && e.inputType.startsWith('delete'));
+
+        if (!rawDigits) {
+          inputEl.value = '';
+          return;
+        }
+        if (rawDigits.length === 1 && (rawDigits[0] === '7' || rawDigits[0] === '8')) {
+          inputEl.value = (isDelete && raw !== '+7 (') ? '' : '+7 (';
+          return;
+        }
+        let subDigits = extractRuPhoneDigits(raw);
+        if (!isDelete && subDigits === '89') {
+          subDigits = '9';
+        }
+        inputEl.value = subDigits ? formatRuPhoneDisplay(subDigits) : (isDelete ? '' : '+7 (');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyBrandConfigUI();
+      onBrandChange();
+      renderManualChips();
+      setManualBody('crossover');
+      updateManualCalc();
+      attachRuPhoneMask(document.getElementById('leadPhone'));
+      attachRuPhoneMask(document.getElementById('genPhone'));
+      if (RAW_TAB === 'calc' || RAW_TAB === 'calculator') {
+        switchTab('calculator');
+      }
+      loadLiveCbrRates();
+    });
+  </script>
+</body>
+</html>
